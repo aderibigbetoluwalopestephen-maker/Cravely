@@ -1,0 +1,208 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  RESTAURANT_OWNER
+  RIDER
+  ADMIN
+}
+
+enum RestaurantStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+}
+
+enum OrderStatus {
+  PENDING
+  ACCEPTED
+  PREPARING
+  READY_FOR_PICKUP
+  PICKED_UP
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESSFUL
+  FAILED
+  REFUNDED
+}
+
+model User {
+  id           String      @id @default(cuid())
+  fullName     String
+  email        String      @unique
+  phone        String?     @unique
+  passwordHash String
+  role         UserRole    @default(CUSTOMER)
+  addresses    Address[]
+  orders       Order[]
+  ownedRestaurants Restaurant[] @relation("RestaurantOwner")
+  riderProfile Rider?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([role])
+}
+
+model City {
+  id          String       @id @default(cuid())
+  name        String
+  state       String
+  country     String       @default("Nigeria")
+  slug        String       @unique
+  isActive    Boolean      @default(false)
+  restaurants Restaurant[]
+  createdAt   DateTime     @default(now())
+}
+
+model Restaurant {
+  id          String           @id @default(cuid())
+  ownerId     String
+  cityId      String
+  name        String
+  slug        String           @unique
+  description String?
+  address     String
+  imageUrl    String?
+  status      RestaurantStatus @default(PENDING)
+  owner       User             @relation("RestaurantOwner", fields: [ownerId], references: [id])
+  city        City             @relation(fields: [cityId], references: [id])
+  menuItems   MenuItem[]
+  orders      Order[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([cityId, status])
+  @@index([ownerId])
+}
+
+model FoodCategory {
+  id        String     @id @default(cuid())
+  name      String
+  slug      String     @unique
+  menuItems MenuItem[]
+}
+
+model MenuItem {
+  id          String       @id @default(cuid())
+  restaurantId String
+  categoryId String?
+  name        String
+  description String?
+  priceKobo   Int
+  imageUrl    String?
+  isAvailable Boolean      @default(true)
+  restaurant  Restaurant  @relation(fields: [restaurantId], references: [id])
+  category    FoodCategory? @relation(fields: [categoryId], references: [id])
+  orderItems  OrderItem[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([restaurantId, isAvailable])
+}
+
+model Address {
+  id          String   @id @default(cuid())
+  userId      String
+  label       String?
+  recipient   String
+  phone       String
+  addressLine String
+  area        String
+  cityName    String   @default("Ibadan")
+  state       String   @default("Oyo")
+  latitude    Float?
+  longitude   Float?
+  user        User     @relation(fields: [userId], references: [id])
+  orders      Order[]
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Order {
+  id                String       @id @default(cuid())
+  orderNumber       String       @unique
+  customerId        String
+  restaurantId      String
+  addressId         String
+  status            OrderStatus  @default(PENDING)
+  subtotalKobo      Int
+  deliveryFeeKobo   Int
+  serviceFeeKobo    Int            @default(0)
+  totalKobo         Int
+  notes             String?
+  customer          User           @relation(fields: [customerId], references: [id])
+  restaurant        Restaurant     @relation(fields: [restaurantId], references: [id])
+  address           Address        @relation(fields: [addressId], references: [id])
+  items             OrderItem[]
+  payment           Payment?
+  delivery          Delivery?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@index([customerId, createdAt])
+  @@index([restaurantId, status])
+}
+
+model OrderItem {
+  id              String   @id @default(cuid())
+  orderId         String
+  menuItemId      String
+  itemName        String
+  unitPriceKobo   Int
+  quantity        Int
+  order            Order    @relation(fields: [orderId], references: [id])
+  menuItem         MenuItem @relation(fields: [menuItemId], references: [id])
+
+  @@index([orderId])
+}
+
+model Rider {
+  id          String     @id @default(cuid())
+  userId      String     @unique
+  isAvailable Boolean    @default(false)
+  vehicleType String?
+  user        User       @relation(fields: [userId], references: [id])
+  deliveries  Delivery[]
+}
+
+model Delivery {
+  id             String   @id @default(cuid())
+  orderId        String   @unique
+  riderId        String?
+  pickupTime     DateTime?
+  deliveredAt    DateTime?
+  pickupLatitude Float?
+  pickupLongitude Float?
+  dropLatitude   Float?
+  dropLongitude  Float?
+  order          Order    @relation(fields: [orderId], references: [id])
+  rider          Rider?   @relation(fields: [riderId], references: [id])
+  createdAt      DateTime @default(now())
+
+  @@index([riderId])
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  orderId           String        @unique
+  provider          String        @default("PAYSTACK")
+  reference         String        @unique
+  amountKobo        Int
+  status            PaymentStatus @default(PENDING)
+  paidAt            DateTime?
+  order             Order         @relation(fields: [orderId], references: [id])
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+}
