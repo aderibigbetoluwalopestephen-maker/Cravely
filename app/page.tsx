@@ -1,6 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faBowlFood, faUtensils, faBurger, faDrumstickBite, faGlassWater,
+  faLocationDot, faChevronDown, faMagnifyingGlass, faStar, faMotorcycle,
+  faWandMagicSparkles, faArrowUpRightFromSquare, faClock, faTruckFast
+} from "@fortawesome/free-solid-svg-icons";
 
 const categories = [
   { name: "All", emoji: "✦", count: "Explore all" },
@@ -40,7 +46,7 @@ export default function Home() {
             <a href="#restaurants">Explore food</a><a href="#how-it-works">How it works</a><a href="#partner">Become a partner</a>
           </nav>
           <div className="header-actions">
-            <span className="location-pill">⌖ &nbsp;Ibadan, Nigeria ▾</span>
+            <span className="location-pill"><FontAwesomeIcon icon={faLocationDot} /> &nbsp;Ibadan, Nigeria <FontAwesomeIcon icon={faChevronDown} /></span>
             <a className="btn" href="/login">Sign in / Get started</a>
           </div>
         </div>
@@ -54,16 +60,16 @@ export default function Home() {
               <h1>Your next great meal is <span>closer.</span></h1>
               <p className="hero-copy">The meals you love, from the places you trust. Discover great food around Ibadan and get it brought right to your door.</p>
               <div className="search-box">
-                <span className="search-icon">⌕</span>
+                <span className="search-icon"><FontAwesomeIcon icon={faMagnifyingGlass} /></span>
                 <input aria-label="Search restaurants and food" placeholder="Search restaurants, dishes or cravings..." value={search} onChange={(event) => { setSearch(event.target.value); document.getElementById("restaurants")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
                 <button className="btn" onClick={() => document.getElementById("restaurants")?.scrollIntoView({ behavior: "smooth" })}>Search</button>
               </div>
-              <div className="hero-note"><span style={{ color: "var(--orange)" }}>✦</span> Proudly starting in Ibadan. More cities coming soon.</div>
+              <div className="hero-note"><FontAwesomeIcon icon={faWandMagicSparkles} style={{ color: "var(--orange)" }} /> Proudly starting in Ibadan. More cities coming soon.</div>
             </div>
             <div className="hero-art">
               <img className="hero-image" src="https://images.unsplash.com/photo-1547592180-85f173990554?w=1100&q=90" alt="A delicious freshly prepared meal" />
-              <div className="floating-card float-top">✦ &nbsp;Made for your cravings<small>Good food from great local spots</small></div>
-              <div className="floating-card float-bottom">🚴 &nbsp;At your doorstep<small>Delivery across selected Ibadan areas</small></div>
+              <div className="floating-card float-top"><FontAwesomeIcon icon={faWandMagicSparkles} style={{ color: "var(--orange)" }} /> &nbsp;Made for your cravings<small>Good food from great local spots</small></div>
+              <div className="floating-card float-bottom"><FontAwesomeIcon icon={faMotorcycle} style={{ color: "var(--orange)" }} /> &nbsp;At your doorstep<small>Delivery across selected Ibadan areas</small></div>
             </div>
           </div>
         </section>
@@ -72,11 +78,11 @@ export default function Home() {
           <div className="container">
             <div className="section-head">
               <div><div className="section-kicker">Find your kind of food</div><h2>What are you craving?</h2><p className="section-sub">A little something for every appetite.</p></div>
-              <a className="text-link" href="#restaurants">Browse all restaurants ↗</a>
+              <a className="text-link" href="#restaurants">Browse all restaurants <FontAwesomeIcon icon={faArrowUpRightFromSquare} /></a>
             </div>
             <div className="category-grid">
               {categories.map((category) => <button key={category.name} className={`category-card ${activeCategory === category.name ? "active" : ""}`} onClick={() => setActiveCategory(category.name)}>
-                <span className="category-emoji">{category.emoji}</span><strong>{category.name}</strong><small>{category.count}</small>
+                <span className="category-emoji"><FontAwesomeIcon icon={category.icon} /></span><strong>{category.name}</strong><small>{category.count}</small>
               </button>)}
             </div>
           </div>
@@ -92,9 +98,9 @@ export default function Home() {
               {filteredRestaurants.length ? filteredRestaurants.map((restaurant) => <article className="restaurant-card" key={restaurant.id}>
                 <img className="restaurant-photo" src={restaurant.image} alt={restaurant.name} loading="lazy" />
                 <div className="restaurant-info">
-                  <div className="restaurant-title-row"><h3>{restaurant.name}</h3><span className="rating">★ {restaurant.rating}</span></div>
-                  <div className="restaurant-meta"><span>{restaurant.cuisine}</span><span className="meta-dot">•</span><span>{restaurant.time}</span></div>
-                  <div className="restaurant-meta"><span>{restaurant.fee}</span><span className="meta-dot">•</span><span>Ibadan</span></div>
+                  <div className="restaurant-title-row"><h3>{restaurant.name}</h3><span className="rating"><FontAwesomeIcon icon={faStar} /> {restaurant.rating}</span></div>
+                  <div className="restaurant-meta"><span>{restaurant.cuisine}</span><span className="meta-dot">•</span><span><FontAwesomeIcon icon={faClock} /> {restaurant.time}</span></div>
+                  <div className="restaurant-meta"><span><FontAwesomeIcon icon={faTruckFast} /> {restaurant.fee}</span><span className="meta-dot">•</span><span>Ibadan</span></div>
                   <div className="tag-row">{restaurant.tags.map((tag) => <span className="tag" key={tag}>{tag}</span>)}</div>
                 </div>
               </article>) : <div className="empty-state">No matches yet. Try another search or category.</div>}
@@ -105,7 +111,7 @@ export default function Home() {
         <section className="container" id="how-it-works">
           <div className="promo" id="partner">
             <div><div className="section-kicker" style={{ color: "#f3a183" }}>Good things are better together</div><h2>Run a restaurant in Ibadan?</h2><p>Put your menu in front of more hungry customers. Join Cravely as a restaurant partner and grow with a delivery platform built around your city.</p></div>
-            <a className="btn" href="mailto:partners@cravely.ng?subject=Restaurant%20partnership">Become a partner ↗</a>
+            <a className="btn" href="mailto:partners@cravely.ng?subject=Restaurant%20partnership">Become a partner <FontAwesomeIcon icon={faArrowUpRightFromSquare} /></a>
           </div>
         </section>
       </main>
