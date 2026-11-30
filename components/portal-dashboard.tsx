@@ -63,6 +63,8 @@ export default function PortalDashboard({ role, username }: Props) {
 
         {role === "ADMIN" && <>
           <div className="stats-grid">{[["Total orders","0","↗"],["Registered customers","1 demo","♙"],["Partner restaurants","0","⌂"],["Platform revenue","₦0","₦"]].map(([label,value,icon])=><div className="stat-card" key={label}><span>{label}</span><strong>{value}</strong><small>{icon} Live figures activate with database connection</small></div>)}</div>
+          <div className="portal-section-title"><h2>Portal previews</h2><span>Switch between the demo workspaces</span></div>
+          <div className="portal-shortcuts"><a href="/customer">Customer portal ↗</a><a href="/restaurant">Restaurant portal ↗</a><a href="/rider">Rider portal ↗</a></div>
           <div className="portal-section-title"><h2>Platform management</h2><span>Administration modules</span></div>
           <div className="module-grid">{["Customer accounts","Restaurant approvals","Rider verification","Order management","Payment records","Delivery zones","Commission settings","Platform reports"].map((item,i)=><button className="module-card" key={item} onClick={()=>setActiveTab(item)}><span>{["♙","⌂","🚴","▤","₦","⌖","％","▥"][i]}</span><strong>{item}</strong><small>Open management module →</small></button>)}</div>
           <div className="portal-placeholder compact"><h2>{activeTab === "Overview" ? "System activity" : activeTab}</h2><p>{activeTab === "Overview" ? "No live transactions yet. Connect your database to begin managing real customers, restaurants, riders and orders." : "This management workspace is ready for its database-backed implementation."}</p></div>
