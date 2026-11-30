@@ -41,7 +41,7 @@ export default function Home() {
           </nav>
           <div className="header-actions">
             <span className="location-pill">⌖ &nbsp;Ibadan, Nigeria ▾</span>
-            <button className="btn" onClick={() => document.getElementById("restaurants")?.scrollIntoView({ behavior: "smooth" })}>Explore restaurants</button>
+            <a className="btn" href="/login">Sign in / Get started</a>
           </div>
         </div>
       </header>
