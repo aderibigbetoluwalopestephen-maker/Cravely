@@ -13,6 +13,8 @@ type CustomerWorkspace = {
   orders: { id: string; number: string; status: string; totalNaira: number; createdAt: string; restaurant: string; payment: string; items: { name: string; quantity: number; unitPriceNaira: number }[] }[];
 };
 type LiveRestaurant = { id: string; slug: string; name: string; description: string | null; address: string; image: string | null; menu: { id: string; name: string; description: string | null; category: string; price: number; image: string | null }[] };
+type RiderJob = { id: string; number: string; status: string; restaurant: string; pickupAddress: string; dropAddress: string; recipient: string; phone: string; totalNaira: number; items: { quantity: number; name: string }[] };
+type RiderWorkspace = { availableJobs: RiderJob[]; deliveries: RiderJob[]; rider: { available: boolean; vehicleType: string | null } };
 
 const meals = [
   { id: 1, name: "Smoky party jollof rice", restaurant: "Rice Republic", price: 4500, image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=700&q=80", category: "Rice" },
@@ -37,7 +39,7 @@ export default function PortalDashboard({ role, username }: Props) {
   const [customerWorkspace, setCustomerWorkspace] = useState<CustomerWorkspace | null>(null);
   const [customerWorkspaceError, setCustomerWorkspaceError] = useState("");
   const [customerWorkspaceLoading, setCustomerWorkspaceLoading] = useState(false);
-  const [riderData, setRiderData] = useState<any>(null);
+  const [riderData, setRiderData] = useState<RiderWorkspace | null>(null);
   const [riderError, setRiderError] = useState("");
   const [riderLoading, setRiderLoading] = useState(false);
   const [riderBusy, setRiderBusy] = useState(false);
@@ -222,20 +224,20 @@ export default function PortalDashboard({ role, username }: Props) {
           {riderData && <>
             <div className="stats-grid">
               <div className="stat-card"><span>Available jobs</span><strong>{riderData.availableJobs.length}</strong><small>Paid orders ready for pickup</small></div>
-              <div className="stat-card"><span>My active deliveries</span><strong>{riderData.deliveries.filter((job:any)=>job.status !== "DELIVERED").length}</strong><small>Assigned to your account</small></div>
-              <div className="stat-card"><span>Completed deliveries</span><strong>{riderData.deliveries.filter((job:any)=>job.status === "DELIVERED").length}</strong><small>All-time completed</small></div>
+              <div className="stat-card"><span>My active deliveries</span><strong>{riderData.deliveries.filter((job)=>job.status !== "DELIVERED").length}</strong><small>Assigned to your account</small></div>
+              <div className="stat-card"><span>Completed deliveries</span><strong>{riderData.deliveries.filter((job)=>job.status === "DELIVERED").length}</strong><small>All-time completed</small></div>
               <div className="stat-card"><span>Rider status</span><strong>{riderData.rider.available ? "Online" : "Busy / Offline"}</strong><small>Saved to Cravely</small></div>
             </div>
             <div className="delivery-card"><div><span className="section-kicker">RIDER AVAILABILITY</span><h3>{riderData.rider.available ? "You are available for deliveries" : "You are currently unavailable"}</h3><p>When online, you can accept delivery jobs ready for pickup.</p></div><button className="btn btn-outline" disabled={riderBusy} onClick={()=>void riderAction("availability",undefined,!riderData.rider.available)}>{riderData.rider.available ? "Go offline" : "Go online"}</button></div>
             {activeTab === "Available jobs" && <>
               <div className="portal-section-title"><h2>Available delivery jobs</h2><span>{riderData.availableJobs.length} available</span></div>
-              {riderData.availableJobs.length ? <div className="order-list">{riderData.availableJobs.map((job:any)=><article className="delivery-card" key={job.id}><div><span className="section-kicker">DELIVERY · {job.number}</span><h3>{job.restaurant}</h3><p><strong>Pickup:</strong> {job.pickupAddress}</p><p><strong>Drop-off:</strong> {job.dropAddress}</p><p><strong>Customer:</strong> {job.recipient} · {job.phone}</p><p>{job.items.map((item:any)=>item.quantity+" × "+item.name).join(", ")}</p><strong>Order value: ₦{job.totalNaira.toLocaleString("en-NG")}</strong></div><button className="btn" disabled={riderBusy || !riderData.rider.available} onClick={()=>void riderAction("accept",job.id)}>{riderBusy ? "Please wait…" : "Accept delivery"}</button></article>)}</div> : <div className="portal-placeholder"><h2>No delivery jobs available</h2><p>Paid orders marked ready for pickup by restaurants will appear here.</p></div>}
+              {riderData.availableJobs.length ? <div className="order-list">{riderData.availableJobs.map((job)=><article className="delivery-card" key={job.id}><div><span className="section-kicker">DELIVERY · {job.number}</span><h3>{job.restaurant}</h3><p><strong>Pickup:</strong> {job.pickupAddress}</p><p><strong>Drop-off:</strong> {job.dropAddress}</p><p><strong>Customer:</strong> {job.recipient} · {job.phone}</p><p>{job.items.map((item)=>item.quantity+" × "+item.name).join(", ")}</p><strong>Order value: ₦{job.totalNaira.toLocaleString("en-NG")}</strong></div><button className="btn" disabled={riderBusy || !riderData.rider.available} onClick={()=>void riderAction("accept",job.id)}>{riderBusy ? "Please wait…" : "Accept delivery"}</button></article>)}</div> : <div className="portal-placeholder"><h2>No delivery jobs available</h2><p>Paid orders marked ready for pickup by restaurants will appear here.</p></div>}
             </>}
             {activeTab === "My deliveries" && <>
               <div className="portal-section-title"><h2>My deliveries</h2><span>{riderData.deliveries.length} assigned</span></div>
-              {riderData.deliveries.length ? <div className="order-list">{riderData.deliveries.map((job:any)=><article className="delivery-card" key={job.id}><div><span className="section-kicker">DELIVERY · {job.number}</span><h3>{job.restaurant}</h3><p>Pickup: {job.pickupAddress}</p><p>Drop-off: {job.dropAddress}</p><p>Customer: {job.recipient} · {job.phone}</p><span className="order-status">{job.status.replaceAll("_"," ")}</span></div>{job.status === "READY_FOR_PICKUP" ? <button className="btn" disabled={riderBusy} onClick={()=>void riderAction("picked_up",job.id)}>Confirm pickup</button> : job.status === "PICKED_UP" ? <button className="btn" disabled={riderBusy} onClick={()=>void riderAction("delivered",job.id)}>Mark delivered</button> : <strong>Completed</strong>}</article>)}</div> : <div className="portal-placeholder"><h2>No assigned deliveries</h2><p>Accept an available delivery job to see it here.</p></div>}
+              {riderData.deliveries.length ? <div className="order-list">{riderData.deliveries.map((job)=><article className="delivery-card" key={job.id}><div><span className="section-kicker">DELIVERY · {job.number}</span><h3>{job.restaurant}</h3><p>Pickup: {job.pickupAddress}</p><p>Drop-off: {job.dropAddress}</p><p>Customer: {job.recipient} · {job.phone}</p><span className="order-status">{job.status.replaceAll("_"," ")}</span></div>{job.status === "READY_FOR_PICKUP" ? <button className="btn" disabled={riderBusy} onClick={()=>void riderAction("picked_up",job.id)}>Confirm pickup</button> : job.status === "PICKED_UP" ? <button className="btn" disabled={riderBusy} onClick={()=>void riderAction("delivered",job.id)}>Mark delivered</button> : <strong>Completed</strong>}</article>)}</div> : <div className="portal-placeholder"><h2>No assigned deliveries</h2><p>Accept an available delivery job to see it here.</p></div>}
             </>}
-            {activeTab === "Earnings" && <div className="portal-placeholder"><h2>Delivery earnings</h2><p>Cravely will show verified delivery payouts here when rider compensation and settlement rates are configured.</p><strong>Completed deliveries: {riderData.deliveries.filter((job:any)=>job.status === "DELIVERED").length}</strong></div>}
+            {activeTab === "Earnings" && <div className="portal-placeholder"><h2>Delivery earnings</h2><p>Cravely will show verified delivery payouts here when rider compensation and settlement rates are configured.</p><strong>Completed deliveries: {riderData.deliveries.filter((job)=>job.status === "DELIVERED").length}</strong></div>}
             {activeTab === "Profile" && <div className="portal-placeholder"><h2>Rider profile</h2><p>Rider account: {username}</p><p>Vehicle: {riderData.rider.vehicleType || "Not specified"}</p><p>Availability: {riderData.rider.available ? "Online" : "Offline"}</p></div>}
           </>}
         </>}
