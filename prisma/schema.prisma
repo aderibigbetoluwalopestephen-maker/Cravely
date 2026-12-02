@@ -77,6 +77,7 @@ model Restaurant {
   address     String
   imageUrl    String?
   status      RestaurantStatus @default(PENDING)
+  isOpen      Boolean          @default(true)
   owner       User             @relation("RestaurantOwner", fields: [ownerId], references: [id])
   city        City             @relation(fields: [cityId], references: [id])
   menuItems   MenuItem[]
