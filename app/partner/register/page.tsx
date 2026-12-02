@@ -35,7 +35,7 @@ export default function PartnerRegisterPage() {
           <label>Restaurant address in Ibadan<input value={form.address} onChange={e=>update("address",e.target.value)} placeholder="Street, area, Ibadan" required minLength={8}/></label>
           <label>Short description <span className="auth-muted">(optional)</span><input value={form.description} onChange={e=>update("description",e.target.value)} placeholder="What makes your food special?"/></label>
           <div className="section-kicker" style={{marginTop:10}}>Owner account</div>
-          <label>Owner's full name<input autoComplete="name" value={form.ownerName} onChange={e=>update("ownerName",e.target.value)} placeholder="Your full name" required minLength={2}/></label>
+          <label>Owner&apos;s full name<input autoComplete="name" value={form.ownerName} onChange={e=>update("ownerName",e.target.value)} placeholder="Your full name" required minLength={2}/></label>
           <label>Email address<input type="email" autoComplete="email" value={form.email} onChange={e=>update("email",e.target.value)} placeholder="you@example.com" required/></label>
           <label>Username<input autoComplete="username" value={form.username} onChange={e=>update("username",e.target.value.toLowerCase())} placeholder="Choose a username" required minLength={3} maxLength={20} pattern="[a-z0-9_]+"/></label>
           <label>Phone number <span className="auth-muted">(optional)</span><input type="tel" autoComplete="tel" value={form.phone} onChange={e=>update("phone",e.target.value)} placeholder="080..."/></label>
