@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/password";
+import { createSessionToken, SESSION_COOKIE } from "@/lib/auth";
 
 export const runtime = "nodejs";
 
@@ -58,7 +59,17 @@ export async function POST(request: NextRequest) {
       return restaurant;
     });
 
-    return NextResponse.json({ success: true, restaurant: result, redirectTo: "/partner/pending" }, { status: 201 });
+    const token = createSessionToken({
+      userId: result.ownerId,
+      username,
+      role: "RESTAURANT",
+      name: ownerName,
+      email,
+      expiresAt: Date.now() + 1000 * 60 * 60 * 24 * 7
+    });
+    const response = NextResponse.json({ success: true, restaurant: result, redirectTo: "/partner/pending" }, { status: 201 });
+    response.cookies.set(SESSION_COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 7 });
+    return response;
   } catch (error) {
     console.error("Restaurant partner registration failed", error);
     return NextResponse.json({ error: "We couldn't submit your restaurant application. Please try again." }, { status: 500 });
