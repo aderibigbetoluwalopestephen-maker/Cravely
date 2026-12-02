@@ -23,6 +23,8 @@ export default function AdminWorkspace({ username }: { username: string }) {
   const [saving, setSaving] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [riderForm, setRiderForm] = useState({ fullName: "", email: "", username: "", phone: "", vehicleType: "", password: "" });
+  const [creatingRider, setCreatingRider] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -60,6 +62,19 @@ export default function AdminWorkspace({ username }: { username: string }) {
     } finally {
       setSaving("");
     }
+  }
+
+  async function createRider(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setCreatingRider(true); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/admin/riders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(riderForm) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to create rider.");
+      setNotice("Rider account created. Share the login details securely with the rider.");
+      setRiderForm({ fullName: "", email: "", username: "", phone: "", vehicleType: "", password: "" });
+      await load();
+    } catch (err) { setError(err instanceof Error ? err.message : "Unable to create rider."); }
+    finally { setCreatingRider(false); }
   }
 
   async function logout() {
@@ -115,6 +130,16 @@ export default function AdminWorkspace({ username }: { username: string }) {
             {data.customers.length ? <div className="order-list">{data.customers.map(c => <div className="order-row" key={c.id}><div><strong>{c.fullName}</strong><span>{c.email}{c.phone ? " · " + c.phone : ""}</span><small>Joined {date(c.createdAt)}</small></div><span className="order-status">{c.orders} orders</span></div>)}</div> : <div className="portal-placeholder"><h2>No customers registered yet</h2></div>}
           </>}
           {tab === "Riders" && <>
+            <div className="portal-section-title"><h2>Create rider account</h2><span>Admin-managed onboarding</span></div>
+            <form className="restaurant-menu-form" onSubmit={createRider}>
+              <label>Full name<input required minLength={3} value={riderForm.fullName} onChange={e=>setRiderForm(v=>({...v,fullName:e.target.value}))}/></label>
+              <label>Email<input required type="email" value={riderForm.email} onChange={e=>setRiderForm(v=>({...v,email:e.target.value}))}/></label>
+              <label>Username<input required minLength={3} maxLength={24} pattern="[a-z0-9_]+" value={riderForm.username} onChange={e=>setRiderForm(v=>({...v,username:e.target.value.toLowerCase()}))}/></label>
+              <label>Phone<input required type="tel" minLength={7} value={riderForm.phone} onChange={e=>setRiderForm(v=>({...v,phone:e.target.value}))}/></label>
+              <label>Vehicle type<input value={riderForm.vehicleType} onChange={e=>setRiderForm(v=>({...v,vehicleType:e.target.value}))} placeholder="Motorcycle, bicycle, car"/></label>
+              <label>Temporary password<input required type="password" minLength={12} value={riderForm.password} onChange={e=>setRiderForm(v=>({...v,password:e.target.value}))} placeholder="At least 12 characters"/></label>
+              <button className="btn" type="submit" disabled={creatingRider}>{creatingRider ? "Creating rider…" : "+ Create rider account"}</button>
+            </form>
             <div className="portal-section-title"><h2>Rider accounts</h2><span>{data.riders.length} registered rider profiles</span></div>
             {data.riders.length ? <div className="order-list">{data.riders.map(r => <div className="order-row" key={r.id}><div><strong>{r.name}</strong><span>{r.email}{r.phone ? " · " + r.phone : ""}</span></div><span className="order-status">{r.available ? "Available" : "Offline"}</span><span>{r.deliveries} deliveries</span></div>)}</div> : <div className="portal-placeholder"><h2>No rider profiles yet</h2><p>Riders will appear here after rider registration is implemented.</p></div>}
           </>}
