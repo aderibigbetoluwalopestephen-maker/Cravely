@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
 
     const role: AppRole = user.role === "RESTAURANT_OWNER" ? "RESTAURANT" : user.role;
     const redirectTo = role === "ADMIN" ? "/admin" : role === "RESTAURANT" ? "/restaurant" : role === "RIDER" ? "/rider" : "/customer";
-    const token = createSessionToken({ userId: user.id, username: user.username, role, name: user.fullName, email: user.email, expiresAt: Date.now() + 1000 * 60 * 60 * 24 * 7 });
+    const token = createSessionToken({ userId: user.id, username: user.username || user.email, role, name: user.fullName, email: user.email, expiresAt: Date.now() + 1000 * 60 * 60 * 24 * 7 });
     const response = NextResponse.json({ success: true, role, redirectTo });
     response.cookies.set(SESSION_COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 7 });
     return response;
