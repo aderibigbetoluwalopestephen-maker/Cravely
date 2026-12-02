@@ -456,3 +456,24 @@ body{background:#fffdfb}
 @media(max-width:900px){.cravely-auth-page{grid-template-columns:minmax(0,.9fr) minmax(420px,1.1fr)}.auth-visual{padding:30px 28px}.auth-visual-copy h1{font-size:61px}.auth-form-side{padding-inline:35px}}
 @media(max-width:650px){.cravely-auth-page{display:flex;flex-direction:column;min-height:100svh}.auth-visual{display:none}.auth-form-side{min-height:100svh;padding:22px 24px 18px}.auth-mobile-brand{display:flex;align-items:center;justify-content:space-between}.auth-mobile-brand .auth-brand{color:#241e30;font-size:24px}.auth-mobile-brand .auth-brand-mark{width:32px;height:32px}.auth-mobile-brand .auth-city{border-color:#e9e3f0;color:#766b82;font-size:8px}.auth-mobile-brand .auth-city i{background:#59b979;box-shadow:0 0 0 4px #eaf7ee}.auth-form-wrap{max-width:440px;padding:32px 0;margin:auto}.auth-back-link{margin-bottom:31px}.auth-form-wrap h2{font-size:43px}.auth-form-intro{margin-bottom:27px}.auth-legal{font-size:8px}.auth-legal span:last-child{text-align:right}}
 @media(max-width:380px){.auth-form-side{padding-inline:19px}.auth-form-wrap{padding:25px 0}.auth-form-wrap h2{font-size:39px}.auth-legal{font-size:7px}}
+
+
+/* Cravely mobile navigation — compact top-right controls and aligned dropdown */
+.mobile-menu-toggle,.mobile-notification-button,.mobile-navigation{display:none}
+@media(max-width:560px){
+  .header-actions{display:flex;align-items:center;gap:9px}
+  .header-cart-link,.header-login{display:none!important}
+  .mobile-notification-button{width:40px;height:40px;display:grid;place-items:center;border:1px solid #ece6f4;border-radius:13px;background:#fff;color:#57418b;font-size:16px;position:relative}
+  .mobile-notification-button:after{content:"";position:absolute;top:8px;right:8px;width:6px;height:6px;border:2px solid #fff;border-radius:50%;background:#ef806e}
+  .mobile-menu-toggle{width:42px;height:42px;display:grid;place-items:center;border:0;border-radius:13px;background:#6542c8;color:#fff;font-size:18px;box-shadow:0 7px 16px rgba(101,66,200,.2);transition:background .2s,transform .2s}
+  .mobile-menu-toggle:active{transform:scale(.96)}
+  .mobile-navigation{position:absolute;top:calc(100% + 8px);left:14px;right:14px;z-index:30;display:flex;flex-direction:column;gap:3px;padding:10px;border:1px solid #eee8f5;border-radius:17px;background:rgba(255,255,255,.98);box-shadow:0 18px 45px rgba(37,25,58,.15);opacity:0;visibility:hidden;transform:translateY(-8px);pointer-events:none;transition:opacity .2s ease,transform .2s ease,visibility .2s}
+  .mobile-navigation.is-open{opacity:1;visibility:visible;transform:translateY(0);pointer-events:auto}
+  .mobile-navigation>a{display:flex;flex-direction:column;gap:4px;padding:12px 13px;border-radius:11px;color:#292235;font-size:12px;font-weight:800}
+  .mobile-navigation>a:hover,.mobile-navigation>a:active{background:#f6f2ff;color:#56399a}
+  .mobile-navigation>a span{color:#948b9f;font-size:9px;font-weight:500}
+  .mobile-menu-location{display:flex;align-items:center;gap:7px;margin-top:4px;padding:12px 13px;border-top:1px solid #f0ebf5;color:#8b8295;font-size:9px}
+  .mobile-menu-location svg{color:#7655bd}
+  .mobile-menu-location strong{color:#4b3b70}
+}
+@media(min-width:561px){.mobile-navigation{display:none!important}}
