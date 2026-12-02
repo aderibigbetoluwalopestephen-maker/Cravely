@@ -29,10 +29,10 @@ export async function POST(request: NextRequest) {
     });
 
     const token = createSessionToken({
-      userId: user.id, username: user.username, role: "CUSTOMER", name: user.fullName, email: user.email,
+      userId: user.id, username, role: "CUSTOMER", name: user.fullName, email: user.email,
       expiresAt: Date.now() + 1000 * 60 * 60 * 24 * 7
     });
-    const response = NextResponse.json({ success: true, username: user.username, role: "CUSTOMER", redirectTo: "/customer" });
+    const response = NextResponse.json({ success: true, username, role: "CUSTOMER", redirectTo: "/customer" });
     response.cookies.set(SESSION_COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 7 });
     return response;
   } catch (error) {
