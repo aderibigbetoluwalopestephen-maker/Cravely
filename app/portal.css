@@ -287,3 +287,85 @@
 .account-profile-summary strong{overflow-wrap:anywhere;font-size:14px;color:#292433}
 .account-profile-summary>button{grid-column:1/-1;justify-self:start;border:0;background:none;color:#6040b7;font-weight:700;cursor:pointer;padding:5px 0}
 @media(max-width:640px){.account-profile-summary{grid-template-columns:1fr;gap:16px;padding:16px}.account-profile-summary>button{grid-column:auto}}
+
+
+/* Mobile portal navigation: convert the workspace menu into a fixed bottom navbar. */
+@media (max-width: 700px) {
+  .portal-sidebar {
+    min-height: 0;
+    height: auto;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: relative;
+    z-index: 20;
+    border-bottom: 1px solid #eee9e2;
+  }
+  .portal-sidebar .brand { flex: 0 0 auto; }
+  .portal-label { display: none; }
+  .portal-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 100;
+    display: flex;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 8px 9px calc(8px + env(safe-area-inset-bottom));
+    overflow-x: auto;
+    overflow-y: hidden;
+    background: rgba(255,255,255,.97);
+    border-top: 1px solid #eae5ef;
+    box-shadow: 0 -8px 28px rgba(35,25,55,.09);
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    backdrop-filter: blur(16px);
+  }
+  .portal-nav::-webkit-scrollbar { display: none; }
+  .portal-nav button {
+    flex: 1 0 auto;
+    min-width: max-content;
+    min-height: 44px;
+    padding: 10px 13px;
+    border-radius: 11px;
+    text-align: center;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 750;
+  }
+  .portal-nav button.selected {
+    background: #6542c8;
+    color: #fff;
+  }
+  .portal-sidebar .sidebar-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 0;
+  }
+  .portal-sidebar .user-chip {
+    padding: 0;
+    border: 0;
+  }
+  .portal-sidebar .user-chip > div { display: none; }
+  .portal-sidebar .avatar { width: 32px; height: 32px; }
+  .portal-sidebar .logout-button {
+    width: auto;
+    padding: 8px 10px;
+    white-space: nowrap;
+    font-size: 10px;
+  }
+  .portal-content { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 380px) {
+  .portal-sidebar { padding-inline: 11px; }
+  .portal-sidebar .brand { font-size: 19px; }
+  .portal-nav button { padding-inline: 11px; font-size: 10px; }
+  .portal-sidebar .logout-button { padding: 7px 8px; }
+}
