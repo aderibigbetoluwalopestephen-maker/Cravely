@@ -14,7 +14,18 @@ export default function LoginPage() {
     setError("");
     setLoading(true);
     try {
-      const response = await fetch("/api/auth/login", {
+      let response: Response | null = null;
+      try {
+        const saved = JSON.parse(localStorage.getItem("cravely-demo-account") || "null");
+        if (saved && saved.username === username.trim().toLowerCase()) {
+          const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(password));
+          const hash = Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
+          if (hash === saved.passwordHash) {
+            response = await fetch("/api/auth/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: saved.username, name: saved.name, email: saved.email, password }) });
+          }
+        }
+      } catch {}
+      if (!response) response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password })
