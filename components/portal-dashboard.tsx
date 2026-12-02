@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
 type Role = "ADMIN" | "CUSTOMER" | "RESTAURANT" | "RIDER";
@@ -26,21 +26,17 @@ export default function PortalDashboard({ role, username }: Props) {
   const [activeTab, setActiveTab] = useState(details.links[0]);
   const [orderStates, setOrderStates] = useState(["New", "Preparing", "Ready for pickup"]);
   const [notice, setNotice] = useState("");
-  const [restaurantMenu, setRestaurantMenu] = useState(() => {
-    if (typeof window === "undefined") return [
-      { id: "rm-1", name: "Smoky party jollof", category: "Rice", price: 4500, available: true },
-      { id: "rm-2", name: "Grilled chicken", category: "Grills", price: 6500, available: true },
-      { id: "rm-3", name: "Plantain side", category: "Sides", price: 1500, available: false }
-    ];
+  const [restaurantMenu, setRestaurantMenu] = useState([
+    { id: "rm-1", name: "Smoky party jollof", category: "Rice", price: 4500, available: true },
+    { id: "rm-2", name: "Grilled chicken", category: "Grills", price: 6500, available: true },
+    { id: "rm-3", name: "Plantain side", category: "Sides", price: 1500, available: false }
+  ]);
+  useEffect(() => {
     try {
       const saved = localStorage.getItem("cravely-restaurant-menu");
-      return saved ? JSON.parse(saved) : [
-        { id: "rm-1", name: "Smoky party jollof", category: "Rice", price: 4500, available: true },
-        { id: "rm-2", name: "Grilled chicken", category: "Grills", price: 6500, available: true },
-        { id: "rm-3", name: "Plantain side", category: "Sides", price: 1500, available: false }
-      ];
-    } catch { return []; }
-  });
+      if (saved) setRestaurantMenu(JSON.parse(saved));
+    } catch { /* Keep the sample menu if browser storage is unavailable. */ }
+  }, []);
   const [newMeal, setNewMeal] = useState({ name: "", category: "Rice", price: "" });
   const [restaurantOpen, setRestaurantOpen] = useState(true);
   const [menuError, setMenuError] = useState("");
