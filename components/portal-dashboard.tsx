@@ -10,7 +10,7 @@ type Props = { role: Role; username: string };
 type CustomerWorkspace = {
   profile: { id: string; fullName: string; email: string; username: string | null; phone: string | null; createdAt: string };
   addresses: { id: string; label: string | null; recipient: string; phone: string; addressLine: string; area: string; cityName: string; state: string }[];
-  orders: { id: string; number: string; status: string; totalNaira: number; createdAt: string; restaurant: string; payment: string; items: { name: string; quantity: number; unitPriceNaira: number }[] }[];
+  orders: { id: string; number: string; status: string; totalNaira: number; createdAt: string; restaurant: string; payment: string; items: { name: string; quantity: number; unitPriceNaira: number }[]; rider?: { name: string; phone: string | null } | null }[];
 };
 type LiveRestaurant = { id: string; slug: string; name: string; description: string | null; address: string; image: string | null; menu: { id: string; name: string; description: string | null; category: string; price: number; image: string | null }[] };
 type RiderJob = { id: string; number: string; status: string; restaurant: string; pickupAddress: string; dropAddress: string; recipient: string; phone: string; totalNaira: number; items: { quantity: number; name: string }[] };
