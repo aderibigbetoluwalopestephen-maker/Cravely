@@ -104,3 +104,31 @@
 .portal-shortcuts{display:flex;gap:10px;flex-wrap:wrap}
 .portal-shortcuts a{background:#fff;border:1px solid var(--line);border-radius:9px;padding:11px 14px;font-size:11px;font-weight:750;color:#d65a34}
 .portal-shortcuts a:hover{background:#fff1eb;border-color:#f0a083}
+
+/* Phase 2: customer account */
+.account-page{min-height:100vh;background:#fbf8f3;color:#292331;padding-bottom:70px}
+.account-top{height:72px;background:#fff;border-bottom:1px solid #eee8df}
+.account-top-inner{height:100%;display:flex;align-items:center;justify-content:space-between}
+.account-logo{font-size:25px;font-weight:900;letter-spacing:-1.4px;color:#292331}.account-logo span{color:#6542c8}
+.account-top-inner>div{display:flex;align-items:center;gap:22px}.account-top-inner a:not(.account-logo),.account-top-inner button{font-size:11px;font-weight:750;color:#685d70}.account-top-inner button{border:0;background:none}
+.account-layout{display:grid;grid-template-columns:265px minmax(0,1fr);gap:42px;padding-top:42px;align-items:start}
+.account-side{background:#fff;border:1px solid #eee8df;border-radius:17px;padding:23px;position:sticky;top:20px}
+.account-kicker{font-size:9px;font-weight:850;letter-spacing:1.5px;color:#8061bf}
+.account-avatar{width:62px;height:62px;display:grid;place-items:center;margin:22px 0 12px;border-radius:50%;background:#eee8ff;color:#6542c8;font-size:25px;font-weight:850}
+.account-side h2{font-size:17px;margin:0 0 5px}.account-side>p{font-size:10px;color:#91877f;overflow-wrap:anywhere;margin:0 0 22px}
+.account-side nav{display:grid;gap:5px}.account-side nav button{border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:9px;color:#706776;font-size:11px;font-weight:700}.account-side nav button.active,.account-side nav button:hover{background:#f0eaff;color:#593ba8}
+.account-main{min-height:500px;background:#fff;border:1px solid #eee8df;border-radius:17px;padding:clamp(22px,4vw,40px)}
+.account-main h1{font-size:34px;letter-spacing:-1.5px;margin:9px 0}.account-intro{font-size:12px;color:#8b8179;margin:0}
+.account-stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:27px 0}
+.account-stat-grid article{background:#fbf8f3;border:1px solid #eee8df;border-radius:12px;padding:17px}.account-stat-grid strong,.account-stat-grid span{display:block}.account-stat-grid strong{font-size:26px;letter-spacing:-1px}.account-stat-grid span{font-size:10px;color:#8c8179;margin-top:5px}
+.account-quick-links{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.account-quick-links button{background:#fff;border:1px solid #eee8df;border-radius:10px;padding:14px 10px;text-align:left;color:#6542c8;font-size:10px;font-weight:750}
+.account-explore{display:inline-flex;margin-top:25px;background:#6542c8;color:#fff;padding:12px 17px;border-radius:9px;font-size:11px;font-weight:800}
+.account-form{max-width:520px;display:grid;gap:15px;margin-top:25px}.account-form label{display:grid;gap:7px;font-size:11px;font-weight:750;color:#504858}.account-form input,.account-address-form textarea{border:1px solid #e9e2da;border-radius:9px;padding:13px;font:inherit;font-size:12px;color:#302a35;background:#fff}.account-form input:disabled{background:#f8f5f1;color:#948b82}
+.account-primary{border:0;border-radius:9px;background:#6542c8;color:white;padding:13px 17px;font-size:11px;font-weight:800;justify-self:start}.account-address-form{display:flex;gap:10px;margin:24px 0;align-items:stretch}.account-address-form textarea{flex:1;min-height:65px;resize:vertical}.account-address{border:1px solid #eee8df;border-radius:11px;padding:15px;margin-top:10px}.account-address>span{font-size:8px;letter-spacing:1px;color:#8061bf;font-weight:850}.account-address p{font-size:12px;line-height:1.6}.account-address button,.account-order button,.account-fav-list button{border:0;background:none;color:#b45b50;font-size:10px;font-weight:750}
+.account-empty{margin-top:25px;border:1px dashed #ddd3eb;background:#fcfaff;border-radius:12px;padding:28px;text-align:center;color:#8a8190;font-size:11px;line-height:1.7}
+.account-order{border:1px solid #eee8df;border-radius:11px;padding:16px;margin-top:12px}.account-order>div{display:flex;justify-content:space-between;gap:12px}.account-order strong{font-size:12px}.account-order span,.account-order small{font-size:9px;color:#92877f}.account-order>b{display:block;font-size:13px;margin:10px 0}.account-order p{font-size:11px;line-height:1.6}.account-fav-list>div{display:flex;justify-content:space-between;align-items:center;padding:14px;border-bottom:1px solid #eee8df}.account-fav-list span{text-transform:capitalize;font-size:12px;font-weight:700}
+.account-notice{background:#f0eaff;color:#573b9e;padding:11px 13px;border-radius:9px;font-size:11px;margin-bottom:18px;display:flex;justify-content:space-between}.account-notice button{border:0;background:none;color:inherit}
+.account-switch{font-size:11px;color:#82786f;margin-top:18px}.account-switch a{color:#6542c8;font-weight:800}
+.menu-heading-actions{display:flex;align-items:center;gap:16px}.menu-favourites-link{font-size:10px;color:#6542c8;font-weight:800}.menu-item-tags{display:flex;align-items:center;gap:6px}.favourite-button{border:0;background:#f7f4fb;color:#a49aab;width:25px;height:25px;border-radius:50%;font-size:10px}.favourite-button.saved{background:#fce9ef;color:#d84c76}
+.checkout-form select{width:100%;border:1px solid #e8e1d9;border-radius:10px;background:#fff;padding:13px;color:#292331;font:inherit;font-size:12px}
+@media(max-width:760px){.account-layout{grid-template-columns:1fr;gap:17px;padding-top:22px}.account-side{position:static;padding:17px}.account-avatar{width:45px;height:45px;margin:12px 0 8px}.account-side nav{display:flex;overflow-x:auto}.account-side nav button{white-space:nowrap}.account-main{padding:22px 17px}.account-main h1{font-size:28px}.account-quick-links{grid-template-columns:1fr}.account-address-form{flex-direction:column}.account-stat-grid{gap:7px}.account-stat-grid article{padding:12px}.account-stat-grid strong{font-size:21px}.account-stat-grid span{font-size:9px}.menu-heading-actions{flex-wrap:wrap}}
