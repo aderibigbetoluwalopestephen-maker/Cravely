@@ -6,7 +6,7 @@ import { createSessionToken, SESSION_COOKIE } from "@/lib/auth";
 export const runtime = "nodejs";
 
 function slugify(value: string) {
-  return value.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
 export async function POST(request: NextRequest) {
@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
     const address = String(body.address || "").trim();
     const description = String(body.description || "").trim();
 
-    if (ownerName.length < 2 || !/^\\S+@\\S+\\.\\S+$/.test(email) ||
+    if (ownerName.length < 2 || !/^\S+@\S+\.\S+$/.test(email) ||
       !/^[a-z0-9_]{3,20}$/.test(username) || password.length < 8 ||
       restaurantName.length < 2 || address.length < 8) {
       return NextResponse.json({ error: "Complete all required fields. Usernames must be 3–20 letters, numbers or underscores; passwords need at least 8 characters." }, { status: 400 });
