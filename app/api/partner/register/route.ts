@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
     const address = String(body.address || "").trim();
     const description = String(body.description || "").trim();
     const imageUrl = String(body.imageUrl || "").trim();
-    if (imageUrl && (!/^https:\/\//i.test(imageUrl) || imageUrl.length > 2048)) return NextResponse.json({ error: "Restaurant image must be a valid HTTPS image URL." }, { status: 400 });
+    if (imageUrl && (!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(imageUrl) || imageUrl.length > 1_300_000)) return NextResponse.json({ error: "Restaurant photo must be a valid compressed image under 1MB." }, { status: 400 });
 
     if (ownerName.length < 2 || !/^\S+@\S+\.\S+$/.test(email) ||
       !/^[a-z0-9_]{3,20}$/.test(username) || password.length < 8 ||
