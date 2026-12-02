@@ -4,13 +4,14 @@ import { createSessionToken, SESSION_COOKIE, type AppRole } from "@/lib/auth";
 const DEMO_ACCOUNTS: Record<string, { password: string; role: AppRole }> = {
   admin: { password: "admin", role: "ADMIN" },
   user123: { password: "users", role: "CUSTOMER" },
-  restaurant1: { password: "restaurant", role: "RESTAURANT" }
+  restaurant1: { password: "restaurant", role: "RESTAURANT" },
+  restaurant: { password: "restaurant", role: "RESTAURANT" }
 };
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const username = String(body.username || "").trim();
+    const username = String(body.username || "").trim().toLowerCase();
     const password = String(body.password || "");
     const account = DEMO_ACCOUNTS[username];
 
