@@ -11,7 +11,7 @@ export async function GET() {
   const restaurant = await prisma.restaurant.findFirst({
     where: session.role === "ADMIN" ? {} : { ownerId: session.userId },
     orderBy: { createdAt: "desc" },
-    include: { menuItems: { include: { category: true }, orderBy: { createdAt: "desc" } }, orders: { include: { customer: { select: { fullName: true, phone: true } }, items: true }, orderBy: { createdAt: "desc" }, take: 100 } }
+    include: { menuItems: { include: { category: true }, orderBy: { createdAt: "desc" } }, orders: { where: { payment: { is: { status: "SUCCESSFUL" } } }, include: { customer: { select: { fullName: true, phone: true } }, items: true }, orderBy: { createdAt: "desc" }, take: 100 } }
   });
   if (!restaurant) return NextResponse.json({ error: "No restaurant is linked to this account." }, { status: 404 });
   return NextResponse.json({
