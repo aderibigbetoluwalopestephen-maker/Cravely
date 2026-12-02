@@ -24,6 +24,11 @@ export async function DELETE(_request: NextRequest, context: Context) {
   const { id } = await context.params;
   const owned = await prisma.menuItem.findFirst({ where: { id, restaurant: { ownerId: session.userId, status: "ACTIVE" } }, select: { id: true } });
   if (!owned) return NextResponse.json({ error: "Menu item not found." }, { status: 404 });
+  const usedInOrders = await prisma.orderItem.count({ where: { menuItemId: id } });
+  if (usedInOrders > 0) {
+    await prisma.menuItem.update({ where: { id }, data: { isAvailable: false } });
+    return NextResponse.json({ success: true, archived: true });
+  }
   await prisma.menuItem.delete({ where: { id } });
-  return NextResponse.json({ success: true });
+  return NextResponse.json({ success: true, archived: false });
 }
