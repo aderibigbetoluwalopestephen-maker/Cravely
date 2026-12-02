@@ -8,7 +8,7 @@ import {
   faBowlFood, faUtensils, faBurger, faDrumstickBite, faGlassWater,
   faLocationDot, faChevronDown, faMagnifyingGlass, faStar, faMotorcycle,
   faWandMagicSparkles, faArrowUpRightFromSquare, faClock, faTruckFast,
-  faArrowRight, faShieldHeart, faLeaf, faSliders, faCartShopping
+  faArrowRight, faShieldHeart, faLeaf, faSliders, faCartShopping, faBars, faXmark, faBell
 } from "@fortawesome/free-solid-svg-icons";
 
 const categories = [
@@ -36,6 +36,7 @@ export default function Home() {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("recommended");
   const [basketCount, setBasketCount] = useState(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   useEffect(() => {
     const refresh = () => setBasketCount(cartCount(readCart()));
     refresh();
@@ -67,9 +68,22 @@ export default function Home() {
           </nav>
           <div className="header-actions">
             <span className="location-pill"><FontAwesomeIcon icon={faLocationDot} /> <span>Ibadan, Nigeria</span> <FontAwesomeIcon icon={faChevronDown} /></span>
-            <a className="header-cart-link" href="/cart"><FontAwesomeIcon icon={faCartShopping} /> Cart <span className="header-cart-count">{basketCount}</span></a><a className="btn header-login" href="/login">Sign in <FontAwesomeIcon icon={faArrowUpRightFromSquare} /></a>
+            <a className="header-cart-link" href="/cart"><FontAwesomeIcon icon={faCartShopping} /> Cart <span className="header-cart-count">{basketCount}</span></a>
+            <a className="btn header-login" href="/login">Sign in <FontAwesomeIcon icon={faArrowUpRightFromSquare} /></a>
+            <a className="mobile-notification-button" href="/notifications" aria-label="Notifications"><FontAwesomeIcon icon={faBell} /></a>
+            <button className="mobile-menu-toggle" type="button" aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileMenuOpen} aria-controls="mobile-navigation" onClick={() => setMobileMenuOpen((open) => !open)}>
+              <FontAwesomeIcon icon={mobileMenuOpen ? faXmark : faBars} />
+            </button>
           </div>
         </div>
+        <nav id="mobile-navigation" className={`mobile-navigation ${mobileMenuOpen ? "is-open" : ""}`} aria-label="Mobile navigation" aria-hidden={!mobileMenuOpen}>
+          <a href="#restaurants" onClick={() => setMobileMenuOpen(false)}>Discover <span>Explore restaurants and meals</span></a>
+          <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)}>How it works <span>See how ordering works</span></a>
+          <a href="#partner" onClick={() => setMobileMenuOpen(false)}>For restaurants <span>Partner with Cravely</span></a>
+          <a href="/cart" onClick={() => setMobileMenuOpen(false)}>Your cart <span>Review your selected meals</span></a>
+          <a href="/login" onClick={() => setMobileMenuOpen(false)}>Sign in <span>Access your Cravely account</span></a>
+          <div className="mobile-menu-location"><FontAwesomeIcon icon={faLocationDot} /> Delivering in <strong>Ibadan, Nigeria</strong></div>
+        </nav>
       </header>
 
       <main>
