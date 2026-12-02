@@ -18,6 +18,8 @@ const categories = [
   { name: "Drinks", icon: faGlassWater, count: "Cool refreshment" }
 ];
 
+const restaurantSlugs = ["the-native-pot","rice-republic","grill-district","bun-and-beyond","mamas-kitchen","sip-society"];
+
 const restaurants = [
   { id: 1, name: "The Native Pot", type: "Local dishes", cuisine: "Nigerian · Soups · Swallow", rating: "4.8", time: "25–35 min", fee: "₦700 delivery", image: "https://images.unsplash.com/photo-1547592180-85f173990554?w=900&q=85", tags: ["Popular", "Local favourite"] },
   { id: 2, name: "Rice Republic", type: "Rice & sides", cuisine: "Jollof · Fried rice · Proteins", rating: "4.7", time: "20–30 min", fee: "₦600 delivery", image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=900&q=85", tags: ["Bestseller"] },
@@ -116,7 +118,7 @@ export default function Home() {
               <label className="sort-control"><FontAwesomeIcon icon={faSliders} /><select aria-label="Sort restaurants" value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="recommended">Recommended</option><option value="rating">Top rated</option></select></label>
             </div>
             <div className="restaurant-grid restaurant-grid-new">
-              {filteredRestaurants.length ? filteredRestaurants.map((restaurant) => <article className="restaurant-card restaurant-card-new" key={restaurant.id}>
+              {filteredRestaurants.length ? filteredRestaurants.map((restaurant) => <a href={"/restaurant/" + restaurantSlugs[restaurant.id - 1]} className="restaurant-card restaurant-card-new" key={restaurant.id} aria-label={"View " + restaurant.name + " menu"}>
                 <div className="restaurant-image-wrap"><img className="restaurant-photo" src={restaurant.image} alt={restaurant.name} loading="lazy" /><span className="restaurant-open-label">Coming soon</span></div>
                 <div className="restaurant-info">
                   <div className="restaurant-title-row"><h3>{restaurant.name}</h3><span className="rating"><FontAwesomeIcon icon={faStar} /> {restaurant.rating}</span></div>
@@ -124,7 +126,7 @@ export default function Home() {
                   <div className="restaurant-meta restaurant-meta-new"><span><FontAwesomeIcon icon={faClock} /> {restaurant.time}</span><span><FontAwesomeIcon icon={faMotorcycle} /> {restaurant.fee}</span></div>
                   <div className="tag-row">{restaurant.tags.map((tag) => <span className="tag" key={tag}>{tag}</span>)}</div>
                 </div>
-              </article>) : <div className="empty-state">No matches yet. Try another search or category.</div>}
+              </a>) : <div className="empty-state">No matches yet. Try another search or category.</div>}
             </div>
             <p className="demo-disclaimer">Restaurant names, ratings, delivery times and fees shown here are illustrative preview content, not confirmed live listings.</p>
           </div>
