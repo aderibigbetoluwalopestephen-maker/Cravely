@@ -3,7 +3,8 @@ import { createSessionToken, SESSION_COOKIE, type AppRole } from "@/lib/auth";
 
 const DEMO_ACCOUNTS: Record<string, { password: string; role: AppRole }> = {
   admin: { password: "admin", role: "ADMIN" },
-  user123: { password: "users", role: "CUSTOMER" }
+  user123: { password: "users", role: "CUSTOMER" },
+  restaurant1: { password: "restaurant", role: "RESTAURANT" }
 };
 
 export async function POST(request: NextRequest) {
@@ -22,7 +23,7 @@ export async function POST(request: NextRequest) {
     const response = NextResponse.json({
       success: true,
       role: account.role,
-      redirectTo: account.role === "ADMIN" ? "/admin" : "/customer"
+      redirectTo: account.role === "ADMIN" ? "/admin" : account.role === "RESTAURANT" ? "/restaurant" : "/customer"
     });
     response.cookies.set(SESSION_COOKIE, token, {
       httpOnly: true,
