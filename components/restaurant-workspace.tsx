@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
-type MenuItem = { id: string; name: string; description: string | null; category: string; price: number; available: boolean };
+type MenuItem = { id: string; name: string; description: string | null; category: string; price: number; image: string | null; available: boolean };
 type Order = { id: string; orderNumber: string; status: string; total: number; createdAt: string; customer: string; phone: string | null; items: { name: string; quantity: number }[] };
 type Workspace = { restaurant: { id: string; name: string; address: string; image: string | null; description: string | null; status: string; isOpen: boolean }; menu: MenuItem[]; orders: Order[] };
 type Tab = "Overview" | "Orders" | "Menu" | "Availability" | "Sales";
@@ -17,7 +17,7 @@ export default function RestaurantWorkspace({ username }: { username: string }) 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [meal, setMeal] = useState({ name: "", category: "Rice", description: "", price: "" });
+  const [meal, setMeal] = useState({ name: "", category: "Rice", description: "", price: "", imageUrl: "" });
 
   async function load() {
     setLoading(true); setError("");
@@ -100,7 +100,7 @@ export default function RestaurantWorkspace({ username }: { username: string }) 
               <label>Price (₦)<input required type="number" min="1" step="1" value={meal.price} onChange={e => setMeal(v => ({...v,price:e.target.value}))} placeholder="4500"/></label>
               <button className="btn" type="submit" disabled={saving}>+ Add menu item</button>
             </form>
-            {data.menu.length ? <div className="restaurant-menu-list">{data.menu.map(item => <div className="restaurant-menu-row" key={item.id}><div><strong>{item.name}</strong><span>{item.category} · {money(item.price)}</span>{item.description && <small>{item.description}</small>}</div><span className={item.available ? "availability-on" : "availability-off"}>{item.available ? "Available" : "Unavailable"}</span><button className="small-link" disabled={saving} onClick={() => void request("/api/restaurant/menu/" + item.id,"PATCH",{available:!item.available})}>{item.available ? "Mark unavailable" : "Make available"}</button><button className="small-link danger-link" disabled={saving} onClick={() => { if (window.confirm("Remove " + item.name + " from your menu?")) void request("/api/restaurant/menu/" + item.id,"DELETE"); }}>Remove</button></div>)}</div> : <div className="portal-placeholder compact"><h2>Your menu is empty</h2><p>Add your first meal using the form above.</p></div>}
+            {data.menu.length ? <div className="restaurant-menu-list">{data.menu.map(item => <div className="restaurant-menu-row" key={item.id}>{item.image && <img src={item.image} alt={item.name} style={{width:64,height:64,objectFit:"cover",borderRadius:10}}/>}<div><strong>{item.name}</strong><span>{item.category} · {money(item.price)}</span>{item.description && <small>{item.description}</small>}</div><span className={item.available ? "availability-on" : "availability-off"}>{item.available ? "Available" : "Unavailable"}</span><button className="small-link" disabled={saving} onClick={() => void request("/api/restaurant/menu/" + item.id,"PATCH",{available:!item.available})}>{item.available ? "Mark unavailable" : "Make available"}</button><button className="small-link danger-link" disabled={saving} onClick={() => { if (window.confirm("Remove " + item.name + " from your menu?")) void request("/api/restaurant/menu/" + item.id,"DELETE"); }}>Remove</button></div>)}</div> : <div className="portal-placeholder compact"><h2>Your menu is empty</h2><p>Add your first meal using the form above.</p></div>}
           </>}
           {tab === "Availability" && <div className="portal-placeholder"><div className="placeholder-icon">◷</div><h2>{data.restaurant.isOpen ? "Your restaurant is open" : "Your restaurant is paused"}</h2><p>This setting is saved to the Cravely database and applies across devices.</p><button className={data.restaurant.isOpen ? "btn btn-outline" : "btn"} disabled={saving} onClick={() => void request("/api/restaurant/status","PATCH",{isOpen:!data.restaurant.isOpen})}>{data.restaurant.isOpen ? "Pause incoming orders" : "Resume incoming orders"}</button></div>}
           {tab === "Sales" && <><div className="stats-grid"><div className="stat-card"><span>Delivered sales</span><strong>{money(deliveredSales)}</strong><small>Only delivered orders</small></div><div className="stat-card"><span>Delivered orders</span><strong>{data.orders.filter(o => o.status === "DELIVERED").length}</strong><small>Completed deliveries</small></div><div className="stat-card"><span>Average delivered order</span><strong>{money(data.orders.filter(o => o.status === "DELIVERED").length ? deliveredSales / data.orders.filter(o => o.status === "DELIVERED").length : 0)}</strong><small>Calculated from real records</small></div></div><div className="portal-placeholder compact"><h2>Sales report</h2><p>These totals are calculated from this restaurant&apos;s database orders. Payment settlement and downloadable reports will be added with the payment integration.</p></div></>}
