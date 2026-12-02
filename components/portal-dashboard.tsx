@@ -26,6 +26,24 @@ export default function PortalDashboard({ role, username }: Props) {
   const [activeTab, setActiveTab] = useState(details.links[0]);
   const [orderStates, setOrderStates] = useState(["New", "Preparing", "Ready for pickup"]);
   const [notice, setNotice] = useState("");
+  const [restaurantMenu, setRestaurantMenu] = useState(() => {
+    if (typeof window === "undefined") return [
+      { id: "rm-1", name: "Smoky party jollof", category: "Rice", price: 4500, available: true },
+      { id: "rm-2", name: "Grilled chicken", category: "Grills", price: 6500, available: true },
+      { id: "rm-3", name: "Plantain side", category: "Sides", price: 1500, available: false }
+    ];
+    try {
+      const saved = localStorage.getItem("cravely-restaurant-menu");
+      return saved ? JSON.parse(saved) : [
+        { id: "rm-1", name: "Smoky party jollof", category: "Rice", price: 4500, available: true },
+        { id: "rm-2", name: "Grilled chicken", category: "Grills", price: 6500, available: true },
+        { id: "rm-3", name: "Plantain side", category: "Sides", price: 1500, available: false }
+      ];
+    } catch { return []; }
+  });
+  const [newMeal, setNewMeal] = useState({ name: "", category: "Rice", price: "" });
+  const [restaurantOpen, setRestaurantOpen] = useState(true);
+  const [menuError, setMenuError] = useState("");
   const totalItems = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0);
   const total = useMemo(() => meals.reduce((sum, meal) => sum + meal.price * (cart[meal.id] || 0), 0), [cart]);
 
@@ -71,10 +89,33 @@ export default function PortalDashboard({ role, username }: Props) {
         </>}
 
         {role === "RESTAURANT" && <>
-          <div className="stats-grid">{[["Today's orders","3"],["Preparing","1"],["Completed","0"],["Today's sales","₦0"]].map(([a,b])=><div className="stat-card" key={a}><span>{a}</span><strong>{b}</strong><small>Demo workspace</small></div>)}</div>
-          <div className="portal-section-title"><h2>Incoming orders</h2><span>Sample orders</span></div>
-          <div className="order-list">{orderStates.map((state,i)=><div className="order-row" key={i}><div><strong>CRV-100{i+1}</strong><span>{["Jollof rice · 2 items","Chicken wrap · 1 item","Amala combo · 3 items"][i]}</span></div><span className="order-status">{state}</span><select value={state} onChange={e=>updateOrder(i,e.target.value)}><option>New</option><option>Accepted</option><option>Preparing</option><option>Ready for pickup</option><option>Completed</option></select></div>)}</div>
-          <div className="portal-placeholder compact"><h2>Menu management</h2><p>Add meals, descriptions, prices, photos and availability when the restaurant database module is connected.</p></div>
+          {activeTab === "Overview" && <>
+            <div className="delivery-card restaurant-live-card"><div><span className="section-kicker">RESTAURANT STATUS</span><h3>{restaurantOpen ? "You are accepting orders" : "Your restaurant is paused"}</h3><p>{restaurantOpen ? "Customers can see your menu and place demo orders." : "Your restaurant is marked unavailable in this browser demo."}</p></div><button className={restaurantOpen ? "btn btn-outline" : "btn"} onClick={() => { setRestaurantOpen(v => !v); setNotice("Restaurant availability updated for this demo."); }}>{restaurantOpen ? "Pause orders" : "Start accepting orders"}</button></div>
+            <div className="stats-grid">{[["Today's orders","3"],["Preparing",String(orderStates.filter(s=>s==="Preparing").length)],["Completed",String(orderStates.filter(s=>s==="Completed").length)],["Today's sales","₦14,800"]].map(([a,b])=><div className="stat-card" key={a}><span>{a}</span><strong>{b}</strong><small>Illustrative demo figures</small></div>)}</div>
+            <div className="portal-section-title"><h2>Recent orders</h2><button className="text-action" onClick={()=>setActiveTab("Orders")}>View all orders →</button></div>
+            <div className="order-list">{orderStates.slice(0,2).map((state,i)=><div className="order-row" key={i}><div><strong>CRV-100{i+1}</strong><span>{["Jollof rice · 2 items","Chicken wrap · 1 item"][i]}</span></div><span className="order-status">{state}</span><button className="small-link" onClick={()=>setActiveTab("Orders")}>Manage</button></div>)}</div>
+          </>}
+          {activeTab === "Orders" && <>
+            <div className="portal-section-title"><h2>Incoming orders</h2><span>3 sample orders · demo data</span></div>
+            <div className="order-list">{orderStates.map((state,i)=><div className="order-row" key={i}><div><strong>CRV-100{i+1}</strong><span>{["Jollof rice · 2 items · ₦8,500","Chicken wrap · 1 item · ₦4,200","Amala combo · 3 items · ₦6,100"][i]}</span></div><span className="order-status">{state}</span><select aria-label={"Update order CRV-100"+(i+1)} value={state} onChange={e=>updateOrder(i,e.target.value)}><option>New</option><option>Accepted</option><option>Preparing</option><option>Ready for pickup</option><option>Completed</option><option>Cancelled</option></select></div>)}</div>
+            <p className="portal-hint">Accept new orders, move them through preparation and mark them ready for rider pickup.</p>
+          </>}
+          {activeTab === "Menu" && <>
+            <div className="portal-section-title"><h2>Your menu</h2><span>{restaurantMenu.length} menu items</span></div>
+            <form className="restaurant-menu-form" onSubmit={e=>{e.preventDefault();setMenuError("");const price=Number(newMeal.price);if(!newMeal.name.trim()||!Number.isFinite(price)||price<=0){setMenuError("Enter a meal name and a valid price.");return;}const updated=[...restaurantMenu,{id:"rm-"+Date.now(),name:newMeal.name.trim(),category:newMeal.category,price,available:true}];setRestaurantMenu(updated);localStorage.setItem("cravely-restaurant-menu",JSON.stringify(updated));setNewMeal({name:"",category:"Rice",price:""});setNotice("Menu item added.");}}>
+              <label>Meal name<input value={newMeal.name} onChange={e=>setNewMeal(v=>({...v,name:e.target.value}))} placeholder="e.g. Ofada rice combo"/></label>
+              <label>Category<select value={newMeal.category} onChange={e=>setNewMeal(v=>({...v,category:e.target.value}))}><option>Rice</option><option>Local dishes</option><option>Swallow</option><option>Grills</option><option>Drinks</option><option>Sides</option></select></label>
+              <label>Price (₦)<input type="number" min="1" value={newMeal.price} onChange={e=>setNewMeal(v=>({...v,price:e.target.value}))} placeholder="4500"/></label>
+              <button className="btn" type="submit">+ Add menu item</button>
+              {menuError && <span className="form-error">{menuError}</span>}
+            </form>
+            <div className="restaurant-menu-list">{restaurantMenu.map((meal:any)=><div className="restaurant-menu-row" key={meal.id}><div><strong>{meal.name}</strong><span>{meal.category} · ₦{Number(meal.price).toLocaleString("en-NG")}</span></div><span className={meal.available?"availability-on":"availability-off"}>{meal.available?"Available":"Unavailable"}</span><button className="small-link" onClick={()=>{const updated=restaurantMenu.map((m:any)=>m.id===meal.id?{...m,available:!m.available}:m);setRestaurantMenu(updated);localStorage.setItem("cravely-restaurant-menu",JSON.stringify(updated));}}>Toggle</button><button className="small-link danger-link" onClick={()=>{const updated=restaurantMenu.filter((m:any)=>m.id!==meal.id);setRestaurantMenu(updated);localStorage.setItem("cravely-restaurant-menu",JSON.stringify(updated));}}>Remove</button></div>)}</div>
+          </>}
+          {activeTab === "Availability" && <div className="portal-placeholder"><div className="placeholder-icon">◷</div><h2>Restaurant availability</h2><p>Control whether customers can place orders from your restaurant.</p><button className={restaurantOpen?"btn btn-outline":"btn"} onClick={()=>{setRestaurantOpen(v=>!v);setNotice("Restaurant availability updated for this demo.");}}>{restaurantOpen?"Pause incoming orders":"Resume incoming orders"}</button></div>}
+          {activeTab === "Sales" && <>
+            <div className="stats-grid">{[["Gross sales","₦19,300"],["Delivery fees","₦1,800"],["Completed orders","0"],["Average order","₦6,433"]].map(([a,b])=><div className="stat-card" key={a}><span>{a}</span><strong>{b}</strong><small>Illustrative demo figures</small></div>)}</div>
+            <div className="portal-placeholder compact"><h2>Sales summary</h2><p>Your real sales, payouts, commissions and downloadable reports will appear here after payment and database integration.</p></div>
+          </>}
         </>}
 
         {role === "RIDER" && <>
