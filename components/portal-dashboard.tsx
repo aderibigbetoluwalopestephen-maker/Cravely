@@ -88,7 +88,7 @@ export default function PortalDashboard({ role, username }: Props) {
       <div className="sidebar-bottom"><div className="user-chip"><span className="avatar">{username.slice(0,1).toUpperCase()}</span><div><strong>{username}</strong><small>{role.toLowerCase()}</small></div></div><button className="logout-button" onClick={logout}>↗ &nbsp;Sign out</button></div>
     </aside>
     <main className="portal-main">
-      <header className="portal-topbar"><div><span className="portal-city">⌖ &nbsp;Ibadan, Nigeria</span><span className="demo-badge">DEMO MODE</span></div><div className="portal-top-right">Good day, {username}</div></header>
+      <header className="portal-topbar"><div><span className="portal-city">⌖ &nbsp;Ibadan, Nigeria</span><span className="demo-badge">{role === "CUSTOMER" ? "LIVE RESTAURANTS" : "DEMO MODE"}</span></div><div className="portal-top-right">Good day, {username}</div></header>
       <div className="portal-content">
         <div className="portal-heading"><div><div className="section-kicker">{role === "ADMIN" ? "CRAVELY CONTROL CENTRE" : "YOUR CRAVELY SPACE"}</div><h1>{activeTab === details.links[0] ? details.title : activeTab}</h1><p>{details.subtitle}</p></div>{role === "CUSTOMER" && <div className="cart-total">🛍 {totalItems} items · ₦{total.toLocaleString("en-NG")}</div>}</div>
         {notice && <div className="success-note">{notice}</div>}
