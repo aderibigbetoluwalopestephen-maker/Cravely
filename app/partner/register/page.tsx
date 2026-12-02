@@ -7,7 +7,26 @@ export default function PartnerRegisterPage() {
   const [form, setForm] = useState({ ownerName: "", email: "", username: "", phone: "", password: "", restaurantName: "", address: "", description: "", imageUrl: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [imageUploading, setImageUploading] = useState(false);
   function update(field: keyof typeof form, value: string) { setForm(current => ({ ...current, [field]: value })); }
+
+  async function uploadRestaurantImage(file?: File) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { setError("Choose an image file."); return; }
+    if (file.size > 8 * 1024 * 1024) { setError("Image must be 8MB or smaller."); return; }
+    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+    const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
+    if (!cloudName || !uploadPreset) { setError("Image upload is not configured yet. You can paste an image URL for now."); return; }
+    setError(""); setImageUploading(true);
+    try {
+      const payload = new FormData(); payload.append("file", file); payload.append("upload_preset", uploadPreset); payload.append("folder", "cravely/restaurants");
+      const response = await fetch("https://api.cloudinary.com/v1_1/" + cloudName + "/image/upload", { method: "POST", body: payload });
+      const data = await response.json();
+      if (!response.ok || !data.secure_url) throw new Error(data.error?.message || "Image upload failed.");
+      update("imageUrl", data.secure_url);
+    } catch (err) { setError(err instanceof Error ? err.message : "Image upload failed."); }
+    finally { setImageUploading(false); }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(""); setLoading(true);
@@ -33,7 +52,9 @@ export default function PartnerRegisterPage() {
         <form className="auth-form" onSubmit={submit}>
           <label>Restaurant name<input value={form.restaurantName} onChange={e=>update("restaurantName",e.target.value)} placeholder="e.g. The Native Pot" required minLength={2}/></label>
           <label>Restaurant address in Ibadan<input value={form.address} onChange={e=>update("address",e.target.value)} placeholder="Street, area, Ibadan" required minLength={8}/></label>
-          <label>Restaurant image URL <span className="auth-muted">(optional · HTTPS link)</span><input type="url" value={form.imageUrl} onChange={e=>update("imageUrl",e.target.value)} placeholder="https://example.com/your-restaurant-photo.jpg"/></label>
+          <label>Upload restaurant photo <span className="auth-muted">(optional · JPG, PNG or WEBP, max 8MB)</span><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={imageUploading} onChange={e=>void uploadRestaurantImage(e.target.files?.[0])}/></label>
+          {imageUploading && <p className="auth-muted">Uploading restaurant photo…</p>}
+          <label>Or paste restaurant image URL <span className="auth-muted">(optional · HTTPS)</span><input type="url" value={form.imageUrl} onChange={e=>update("imageUrl",e.target.value)} placeholder="https://example.com/your-restaurant-photo.jpg"/></label>
           {form.imageUrl && <img src={form.imageUrl} alt="Restaurant preview" style={{width:"100%",maxHeight:180,objectFit:"cover",borderRadius:14}} onError={e=>{e.currentTarget.style.display="none";}}/>}
           <label>Short description <span className="auth-muted">(optional)</span><input value={form.description} onChange={e=>update("description",e.target.value)} placeholder="What makes your food special?"/></label>
           <div className="section-kicker" style={{marginTop:10}}>Owner account</div>
