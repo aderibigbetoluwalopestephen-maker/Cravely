@@ -51,7 +51,7 @@ export default function LoginPage() {
           <button className="btn auth-submit" disabled={loading}>{loading ? "Signing in..." : "Sign in →"}</button>
         </form>
         <div className="demo-note"><strong>Demo access</strong><span>Admin: admin / admin</span><span>Customer: user123 / users</span></div>
-        <Link href="/" className="back-link">← Back to Cravely home</Link>
+        <p className="account-switch">New to Cravely? <Link href="/register">Create an account</Link></p><Link href="/" className="back-link">← Back to Cravely home</Link>
       </div>
     </section>
   </main>;
