@@ -7,6 +7,11 @@ import type { CartLine } from "@/lib/demo-menu";
 
 type Role = "ADMIN" | "CUSTOMER" | "RESTAURANT" | "RIDER";
 type Props = { role: Role; username: string };
+type CustomerWorkspace = {
+  profile: { id: string; fullName: string; email: string; username: string | null; phone: string | null; createdAt: string };
+  addresses: { id: string; label: string | null; recipient: string; phone: string; addressLine: string; area: string; cityName: string; state: string }[];
+  orders: { id: string; number: string; status: string; totalNaira: number; createdAt: string; restaurant: string; payment: string; items: { name: string; quantity: number; unitPriceNaira: number }[] }[];
+};
 type LiveRestaurant = { id: string; slug: string; name: string; description: string | null; address: string; image: string | null; menu: { id: string; name: string; description: string | null; category: string; price: number; image: string | null }[] };
 
 const meals = [
@@ -28,7 +33,7 @@ export default function PortalDashboard({ role, username }: Props) {
   const [cartLines, setCartLines] = useState<CartLine[]>([]);
   const [liveRestaurants, setLiveRestaurants] = useState<LiveRestaurant[]>([]);
   const [restaurantsLoading, setRestaurantsLoading] = useState(false);
-  const [restaurantsError, setRestaurantsError] = useState("");
+  const [restaurantsError, setRestaurantsError] = useState("");\n  const [customerWorkspace, setCustomerWorkspace] = useState<CustomerWorkspace | null>(null);\n  const [customerWorkspaceError, setCustomerWorkspaceError] = useState("");\n  const [customerWorkspaceLoading, setCustomerWorkspaceLoading] = useState(false);
   useEffect(() => {
     const refreshCart = () => setCartLines(readCart());
     refreshCart();
@@ -44,6 +49,17 @@ export default function PortalDashboard({ role, username }: Props) {
       .then(data => { if (active) setLiveRestaurants(data.restaurants || []); })
       .catch(error => { if (active) setRestaurantsError(error instanceof Error ? error.message : "Could not load restaurants."); })
       .finally(() => { if (active) setRestaurantsLoading(false); });
+    return () => { active = false; };
+  }, [role]);
+  useEffect(() => {
+    if (role !== "CUSTOMER") return;
+    let active = true;
+    setCustomerWorkspaceLoading(true);
+    fetch("/api/customer/workspace", { cache: "no-store" })
+      .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "Could not load your account."); return data; })
+      .then(data => { if (active) setCustomerWorkspace(data); })
+      .catch(error => { if (active) setCustomerWorkspaceError(error instanceof Error ? error.message : "Could not load your account."); })
+      .finally(() => { if (active) setCustomerWorkspaceLoading(false); });
     return () => { active = false; };
   }, [role]);
   const [activeTab, setActiveTab] = useState(details.links[0]);
@@ -111,7 +127,11 @@ export default function PortalDashboard({ role, username }: Props) {
           <div className="checkout-strip"><div><strong>Your basket</strong><span>{totalItems} items · ₦{total.toLocaleString("en-NG")}</span></div><Link className="btn" aria-disabled={!totalItems} href={totalItems ? "/cart" : "#"} onClick={event => { if (!totalItems) event.preventDefault(); }}>Continue to checkout →</Link></div>
         </>}
 
-        {role === "CUSTOMER" && activeTab !== "Discover food" && <div className="portal-placeholder"><div className="placeholder-icon">✦</div><h2>{activeTab}</h2><p>This section is prepared for the next integration milestone. Customer data and order history will load after the database is connected.</p></div>}
+        {role === "CUSTOMER" && activeTab !== "Discover food" && {customerWorkspaceLoading && <div className="portal-placeholder"><h2>Loading your {activeTab.toLowerCase()}…</h2><p>Retrieving your saved information from Cravely.</p></div>}
+          {customerWorkspaceError && <div className="form-error" role="alert">{customerWorkspaceError}</div>}
+          {customerWorkspace && activeTab === "My orders" && <><div className="portal-section-title"><h2>Your order history</h2><span>{customerWorkspace.orders.length} orders</span></div>{customerWorkspace.orders.length ? <div className="order-list">{customerWorkspace.orders.map(order => <article className="order-row" key={order.id}><div><strong>{order.number} · {order.restaurant}</strong><span>{order.items.map(item => item.quantity + " × " + item.name).join(", ")}</span><small>{new Date(order.createdAt).toLocaleString("en-NG")} · Payment: {order.payment.replaceAll("_"," ")}</small></div><span className="order-status">{order.status.replaceAll("_"," ")}</span><strong>₦{order.totalNaira.toLocaleString("en-NG")}</strong></article>)}</div> : <div className="portal-placeholder"><h2>No orders yet</h2><p>Orders you place with Cravely restaurants will appear here.</p><button className="btn" onClick={() => setActiveTab("Discover food")}>Discover restaurants</button></div>}</>}
+          {customerWorkspace && activeTab === "Saved addresses" && <><div className="portal-section-title"><h2>Your saved delivery addresses</h2><span>{customerWorkspace.addresses.length} saved</span></div>{customerWorkspace.addresses.length ? <div className="order-list">{customerWorkspace.addresses.map(address => <article className="order-row" key={address.id}><div><strong>{address.label || address.recipient}</strong><span>{address.addressLine}, {address.area}, {address.cityName}, {address.state}</span><small>{address.phone}</small></div></article>)}</div> : <div className="portal-placeholder"><h2>No saved addresses</h2><p>Your delivery addresses will appear here after you save them during checkout.</p></div>}</>}
+          {customerWorkspace && activeTab === "Account" && <div className="portal-placeholder"><div className="placeholder-icon">♙</div><h2>{customerWorkspace.profile.fullName}</h2><p>{customerWorkspace.profile.email}</p><p>Username: {customerWorkspace.profile.username || username}</p><p>Phone: {customerWorkspace.profile.phone || "No phone number added"}</p><p>Customer since {new Date(customerWorkspace.profile.createdAt).toLocaleDateString("en-NG",{month:"long",year:"numeric"})}</p></div>}}
 
         {role === "ADMIN" && <>
           <div className="stats-grid">{[["Total orders","0","↗"],["Registered customers","1 demo","♙"],["Partner restaurants","0","⌂"],["Platform revenue","₦0","₦"]].map(([label,value,icon])=><div className="stat-card" key={label}><span>{label}</span><strong>{value}</strong><small>{icon} Live figures activate with database connection</small></div>)}</div>
