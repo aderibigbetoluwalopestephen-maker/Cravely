@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
     const phone = String(body.phone || "").trim();
     const password = String(body.password || "");
     const vehicleType = String(body.vehicleType || "").trim().slice(0, 40);
-    if (fullName.length < 3 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || !/^[a-z0-9_]{3,24}$/.test(username) || phone.length < 7 || password.length < 12) {
+    if (fullName.length < 3 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^[a-z0-9_]{3,24}$/.test(username) || phone.length < 7 || password.length < 12) {
       return NextResponse.json({ error: "Enter a valid name, email, username, phone number and a password of at least 12 characters." }, { status: 400 });
     }
     const existing = await prisma.user.findFirst({ where: { OR: [{ email }, { username }, { phone }] }, select: { id: true } });
