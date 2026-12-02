@@ -56,12 +56,6 @@ export default function Home() {
   }, [activeCategory, search, sortBy]);
 
   const scrollToRestaurants = () => document.getElementById("restaurants")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  const scrollToPartner = (event?: React.MouseEvent<HTMLAnchorElement>) => {
-    event?.preventDefault();
-    document.getElementById("partner")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    if (window.location.hash !== "#partner") window.history.replaceState(null, "", "#partner");
-  };
-
   return (
     <>
       <div className="announcement-bar"><span><FontAwesomeIcon icon={faWandMagicSparkles} /> Cravely is getting Ibadan ready for something delicious.</span><a href="#restaurants">Explore the food <FontAwesomeIcon icon={faArrowRight} /></a></div>
@@ -69,7 +63,7 @@ export default function Home() {
         <div className="container header-inner">
           <a href="#" className="brand" aria-label="Cravely home"><span className="brand-mark">c</span>cravely<span className="brand-period">.</span></a>
           <nav className="nav-links" aria-label="Main navigation">
-            <a href="#restaurants">Discover</a><a href="#how-it-works">How it works</a><a href="#partner" onClick={scrollToPartner}>For restaurants</a>
+            <a href="#restaurants">Discover</a><a href="#how-it-works">How it works</a><a href="#partner">For restaurants</a>
           </nav>
           <div className="header-actions">
             <span className="location-pill"><FontAwesomeIcon icon={faLocationDot} /> <span>Ibadan, Nigeria</span> <FontAwesomeIcon icon={faChevronDown} /></span>
@@ -183,7 +177,7 @@ export default function Home() {
           <div className="footer-grid">
             <div><a href="#" className="brand"><span className="brand-mark">c</span>cravely<span className="brand-period">.</span></a><p className="footer-copy">Good food, closer to you. Discover the best of your city, one delicious delivery at a time.</p></div>
             <div><div className="footer-heading">Discover</div><div className="footer-links"><a href="#restaurants">Restaurants</a><a href="#restaurants">Food categories</a><a href="#how-it-works">How it works</a></div></div>
-            <div><div className="footer-heading">Work with us</div><div className="footer-links"><a href="#partner" onClick={scrollToPartner}>Restaurant partners</a><a href="mailto:riders@cravely.ng">Become a rider</a><a href="mailto:hello@cravely.ng">Contact us</a></div></div>
+            <div><div className="footer-heading">Work with us</div><div className="footer-links"><a href="#partner">Restaurant partners</a><a href="mailto:riders@cravely.ng">Become a rider</a><a href="mailto:hello@cravely.ng">Contact us</a></div></div>
             <div><div className="footer-heading">Our home</div><div className="footer-links"><span>Ibadan, Oyo State</span><span>Nigeria</span><span>More cities coming soon</span></div></div>
           </div>
           <div className="footer-bottom"><span>© {new Date().getFullYear()} Cravely. All rights reserved.</span><span>Made for the love of good food.</span></div>
