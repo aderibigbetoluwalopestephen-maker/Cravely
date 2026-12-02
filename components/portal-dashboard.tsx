@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { addCartItem, readCart, type CartLine } from "@/lib/cart";
 
 type Role = "ADMIN" | "CUSTOMER" | "RESTAURANT" | "RIDER";
 type Props = { role: Role; username: string };
@@ -23,6 +24,13 @@ const roleDetails: Record<Role, { title: string; subtitle: string; links: string
 export default function PortalDashboard({ role, username }: Props) {
   const details = roleDetails[role];
   const [cart, setCart] = useState<Record<number, number>>({});
+  const [cartLines, setCartLines] = useState<CartLine[]>([]);
+  useEffect(() => {
+    const refreshCart = () => setCartLines(readCart());
+    refreshCart();
+    window.addEventListener("cravely-cart-updated", refreshCart);
+    return () => window.removeEventListener("cravely-cart-updated", refreshCart);
+  }, []);
   const [activeTab, setActiveTab] = useState(details.links[0]);
   const [orderStates, setOrderStates] = useState(["New", "Preparing", "Ready for pickup"]);
   const [notice, setNotice] = useState("");
@@ -40,8 +48,13 @@ export default function PortalDashboard({ role, username }: Props) {
   const [newMeal, setNewMeal] = useState({ name: "", category: "Rice", price: "" });
   const [restaurantOpen, setRestaurantOpen] = useState(true);
   const [menuError, setMenuError] = useState("");
-  const totalItems = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0);
-  const total = useMemo(() => meals.reduce((sum, meal) => sum + meal.price * (cart[meal.id] || 0), 0), [cart]);
+  const totalItems = cartLines.reduce((sum, line) => sum + line.quantity, 0);
+  const total = cartLines.reduce((sum, line) => sum + line.price * line.quantity, 0);
+
+  function addMealToCart(meal: typeof meals[number]) {
+    const restaurantSlug = meal.restaurant.includes("Rice") ? "rice-republic" : meal.restaurant.includes("Mama") ? "mamas-kitchen" : meal.restaurant.includes("Grill") ? "grill-district" : "bun-and-beyond";
+    addCartItem({ itemId: "dashboard-" + meal.id, restaurantSlug, restaurantName: meal.restaurant, name: meal.name, price: meal.price, image: meal.image });
+  }
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -69,8 +82,8 @@ export default function PortalDashboard({ role, username }: Props) {
         {role === "CUSTOMER" && activeTab === "Discover food" && <>
           <div className="portal-banner"><div><span>MADE FOR YOUR CRAVINGS</span><h2>Something delicious<br/>is just around the corner.</h2><p>Discover meals from local kitchens around Ibadan.</p></div><div className="banner-symbol">✳</div></div>
           <div className="portal-section-title"><h2>Popular around you</h2><span>Sample menu · Ibadan</span></div>
-          <div className="meal-grid">{meals.map(meal=><article className="meal-card" key={meal.id}><img src={meal.image} alt={meal.name}/><div className="meal-card-body"><small>{meal.restaurant}</small><h3>{meal.name}</h3><div className="meal-card-bottom"><strong>₦{meal.price.toLocaleString("en-NG")}</strong><button onClick={()=>setCart(c=>({...c,[meal.id]:(c[meal.id]||0)+1}))}>+ Add</button></div>{cart[meal.id] ? <small className="quantity-note">{cart[meal.id]} in your basket</small> : null}</div></article>)}</div>
-          <div className="checkout-strip"><div><strong>Your basket</strong><span>{totalItems} items · ₦{total.toLocaleString("en-NG")}</span></div><button className="btn" disabled={!totalItems} onClick={()=>setNotice("Checkout will be enabled after the database, address and Paystack integrations are connected.")}>Continue to checkout →</button></div>
+          <div className="meal-grid">{meals.map(meal=><article className="meal-card" key={meal.id}><img src={meal.image} alt={meal.name}/><div className="meal-card-body"><small>{meal.restaurant}</small><h3>{meal.name}</h3><div className="meal-card-bottom"><strong>₦{meal.price.toLocaleString("en-NG")}</strong><button onClick={()=>addMealToCart(meal)}>+ Add</button></div>{cartLines.find(line => line.itemId === "dashboard-" + meal.id) ? <small className="quantity-note">{cartLines.find(line => line.itemId === "dashboard-" + meal.id)?.quantity} in your basket</small> : null}</div></article>)}</div>
+          <div className="checkout-strip"><div><strong>Your basket</strong><span>{totalItems} items · ₦{total.toLocaleString("en-NG")}</span></div><Link className="btn" aria-disabled={!totalItems} href={totalItems ? "/cart" : "#"} onClick={event => { if (!totalItems) event.preventDefault(); }}>Continue to checkout →</Link></div>
         </>}
 
         {role === "CUSTOMER" && activeTab !== "Discover food" && <div className="portal-placeholder"><div className="placeholder-icon">✦</div><h2>{activeTab}</h2><p>This section is prepared for the next integration milestone. Customer data and order history will load after the database is connected.</p></div>}
