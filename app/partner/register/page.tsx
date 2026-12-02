@@ -7,25 +7,34 @@ export default function PartnerRegisterPage() {
   const [form, setForm] = useState({ ownerName: "", email: "", username: "", phone: "", password: "", restaurantName: "", address: "", description: "", imageUrl: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [imageUploading, setImageUploading] = useState(false);
   function update(field: keyof typeof form, value: string) { setForm(current => ({ ...current, [field]: value })); }
 
   async function uploadRestaurantImage(file?: File) {
     if (!file) return;
     if (!file.type.startsWith("image/")) { setError("Choose an image file."); return; }
-    if (file.size > 8 * 1024 * 1024) { setError("Image must be 8MB or smaller."); return; }
-    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-    const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
-    if (!cloudName || !uploadPreset) { setError("Image upload is not configured yet. You can paste an image URL for now."); return; }
-    setError(""); setImageUploading(true);
+    if (file.size > 8 * 1024 * 1024) { setError("Choose an image smaller than 8MB."); return; }
+    setError("");
     try {
-      const payload = new FormData(); payload.append("file", file); payload.append("upload_preset", uploadPreset); payload.append("folder", "cravely/restaurants");
-      const response = await fetch("https://api.cloudinary.com/v1_1/" + cloudName + "/image/upload", { method: "POST", body: payload });
-      const data = await response.json();
-      if (!response.ok || !data.secure_url) throw new Error(data.error?.message || "Image upload failed.");
-      update("imageUrl", data.secure_url);
-    } catch (err) { setError(err instanceof Error ? err.message : "Image upload failed."); }
-    finally { setImageUploading(false); }
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Your browser could not process this image.");
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      let quality = 0.78;
+      let dataUrl = canvas.toDataURL("image/jpeg", quality);
+      while (dataUrl.length > 1_300_000 && quality > 0.4) {
+        quality -= 0.08;
+        dataUrl = canvas.toDataURL("image/jpeg", quality);
+      }
+      if (dataUrl.length > 1_300_000) throw new Error("This photo is too large after compression. Choose another image.");
+      update("imageUrl", dataUrl);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to process this photo.");
+    }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -52,9 +61,8 @@ export default function PartnerRegisterPage() {
         <form className="auth-form" onSubmit={submit}>
           <label>Restaurant name<input value={form.restaurantName} onChange={e=>update("restaurantName",e.target.value)} placeholder="e.g. The Native Pot" required minLength={2}/></label>
           <label>Restaurant address in Ibadan<input value={form.address} onChange={e=>update("address",e.target.value)} placeholder="Street, area, Ibadan" required minLength={8}/></label>
-          <label>Upload restaurant photo <span className="auth-muted">(optional · JPG, PNG or WEBP, max 8MB)</span><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={imageUploading} onChange={e=>void uploadRestaurantImage(e.target.files?.[0])}/></label>
-          {imageUploading && <p className="auth-muted">Uploading restaurant photo…</p>}
-          <label>Or paste restaurant image URL <span className="auth-muted">(optional · HTTPS)</span><input type="url" value={form.imageUrl} onChange={e=>update("imageUrl",e.target.value)} placeholder="https://example.com/your-restaurant-photo.jpg"/></label>
+          <label>Upload restaurant photo <span className="auth-muted">(optional · JPG, PNG or WEBP, max 8MB; stored in Cravely)</span><input type="file" accept="image/*" onChange={e=>void uploadRestaurantImage(e.target.files?.[0])}/></label>
+          <p className="auth-muted">Your photo is compressed and stored directly in Cravely. No external image account is needed.</p>
           {form.imageUrl && <img src={form.imageUrl} alt="Restaurant preview" style={{width:"100%",maxHeight:180,objectFit:"cover",borderRadius:14}} onError={e=>{e.currentTarget.style.display="none";}}/>}
           <label>Short description <span className="auth-muted">(optional)</span><input value={form.description} onChange={e=>update("description",e.target.value)} placeholder="What makes your food special?"/></label>
           <div className="section-kicker" style={{marginTop:10}}>Owner account</div>
