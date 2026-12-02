@@ -5,7 +5,7 @@ export type AppRole = "ADMIN" | "CUSTOMER" | "RESTAURANT" | "RIDER";
 export const SESSION_COOKIE = "cravely_session";
 const SESSION_SECRET = process.env.DEMO_SESSION_SECRET || "cravely-demo-only-change-before-launch";
 
-type Session = { username: string; role: AppRole; expiresAt: number };
+export type Session = { username: string; role: AppRole; expiresAt: number; name?: string; email?: string };
 
 function signature(value: string) {
   return createHmac("sha256", SESSION_SECRET).update(value).digest("base64url");
