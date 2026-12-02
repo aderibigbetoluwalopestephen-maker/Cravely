@@ -101,7 +101,6 @@ export default function PortalDashboard({ role, username }: Props) {
     return () => { active = false; window.clearInterval(timer); };
   }, [role]);
   useEffect(() => {
-  useEffect(() => {
     if (role !== "ADMIN") return;
     let active = true;
     const load = () => fetch("/api/admin/riders", { cache: "no-store" })
@@ -113,6 +112,7 @@ export default function PortalDashboard({ role, username }: Props) {
     const timer = window.setInterval(load, 30000);
     return () => { active = false; window.clearInterval(timer); };
   }, [role]);
+  useEffect(() => {
     if (role !== "RIDER") return;
     let active = true;
     const refresh = () => fetch("/api/rider/workspace", { cache: "no-store" })
