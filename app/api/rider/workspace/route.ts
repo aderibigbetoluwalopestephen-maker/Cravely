@@ -11,6 +11,8 @@ export async function GET() {
   try {
     const rider = await prisma.rider.findUnique({ where: { userId: session.userId } });
     if (!rider) return NextResponse.json({ error: "Your rider profile is not set up yet. Contact Cravely support." }, { status: 404 });
+    if (rider.isSuspended) return NextResponse.json({ error: "Your rider account is suspended. Please contact Cravely support." }, { status: 403 });
+    if (!rider.isApproved) return NextResponse.json({ error: "Your rider account is awaiting Cravely approval." }, { status: 403 });
     const [available, deliveries] = await Promise.all([
       prisma.order.findMany({
         where: { status: "READY_FOR_PICKUP", payment: { is: { status: "SUCCESSFUL" } }, OR: [{ delivery: { is: null } }, { delivery: { is: { riderId: null } } }] },
@@ -48,6 +50,8 @@ export async function PATCH(request: NextRequest) {
     const body = await request.json();
     const rider = await prisma.rider.findUnique({ where: { userId: session.userId } });
     if (!rider) return NextResponse.json({ error: "Rider profile not found." }, { status: 404 });
+    if (rider.isSuspended) return NextResponse.json({ error: "Your rider account is suspended. Please contact Cravely support." }, { status: 403 });
+    if (!rider.isApproved) return NextResponse.json({ error: "Your rider account is awaiting Cravely approval." }, { status: 403 });
     if (body.action === "availability") {
       const updated = await prisma.rider.update({ where: { id: rider.id }, data: { isAvailable: Boolean(body.available) } });
       return NextResponse.json({ success: true, available: updated.isAvailable });
