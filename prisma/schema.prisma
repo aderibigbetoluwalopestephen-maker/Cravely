@@ -175,6 +175,8 @@ model Rider {
   id          String     @id @default(cuid())
   userId      String     @unique
   isAvailable Boolean    @default(false)
+  isApproved  Boolean    @default(false)
+  isSuspended Boolean    @default(false)
   vehicleType String?
   user        User       @relation(fields: [userId], references: [id])
   deliveries  Delivery[]
