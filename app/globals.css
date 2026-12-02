@@ -538,3 +538,36 @@ body{background:#fffdfb}
 .customer-account-side .portal-placeholder p{overflow-wrap:anywhere}
 @media(max-width:760px){.customer-account-layout{grid-template-columns:1fr}.customer-profile-card{padding:20px}.customer-account-side{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){.customer-account-side{grid-template-columns:1fr}.customer-profile-heading h2{font-size:18px}}
+
+
+/* Customer delivery address management */
+.customer-address-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.customer-address-form,.customer-saved-addresses{padding:23px;border:1px solid #eee8f2;border-radius:19px;background:#fff;box-shadow:0 12px 35px rgba(39,27,57,.04)}
+.address-form-heading h3,.customer-saved-addresses>h3{margin:0;color:#282231;font-size:17px;letter-spacing:-.4px}
+.address-form-heading p{margin:6px 0 20px;color:#918a98;font-size:11px}
+.customer-address-form{display:grid;gap:14px}
+.customer-address-form label{display:grid;gap:7px;color:#494151;font-size:10px;font-weight:800}
+.customer-address-form input{width:100%;min-width:0;height:44px;padding:0 12px;border:1px solid #e9e4ef;border-radius:10px;outline:0;background:#fff;color:#292431;font:inherit;font-size:11px}
+.customer-address-form input:focus{border-color:#a58bdc;box-shadow:0 0 0 3px #f3effc}
+.address-form-two{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.address-form-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:3px}
+.address-form-actions .btn{min-height:43px;padding:0 17px;border:0;cursor:pointer}
+.address-form-actions .btn:disabled{opacity:.65;cursor:wait}
+.address-form-actions .btn-outline{border:1px solid #e7e0ed;background:#fff;color:#655b70}
+.customer-saved-addresses>h3{margin-bottom:17px}
+.customer-address-card{padding:15px 0;border-top:1px solid #f0ecf3}
+.customer-address-card:first-of-type{border-top:0;padding-top:0}
+.customer-address-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.address-label-pill{padding:6px 9px;border-radius:99px;background:#f1ecfb;color:#6542c8;font-size:9px;font-weight:850}
+.customer-address-card-top>div{display:flex;gap:12px}
+.customer-address-card-top button{padding:4px 0;border:0;background:none;color:#6542c8;font-size:10px;font-weight:800}
+.customer-address-card-top button.address-delete{color:#c34b4b}
+.customer-address-card>strong{color:#302a37;font-size:12px}
+.customer-address-card p{margin:6px 0;color:#77707e;font-size:11px;line-height:1.65}
+.customer-address-card>small{color:#958d9b;font-size:10px}
+.address-empty-state{padding:35px 12px;text-align:center;color:#8d8594}
+.address-empty-state>span{width:42px;height:42px;display:grid;place-items:center;margin:0 auto 12px;border-radius:14px;background:#f3effb;color:#7655bd;font-size:22px}
+.address-empty-state strong{display:block;color:#403849;font-size:12px}
+.address-empty-state p{max-width:240px;margin:7px auto 0;font-size:10px;line-height:1.6}
+@media(max-width:850px){.customer-address-layout{grid-template-columns:1fr}}
+@media(max-width:480px){.customer-address-form,.customer-saved-addresses{padding:17px}.address-form-two{grid-template-columns:1fr;gap:14px}.customer-address-card-top{align-items:flex-start}}
