@@ -29,6 +29,10 @@ export async function POST(request: NextRequest) {
     const name = String(body.name || "").trim();
     const categoryName = String(body.category || "Other").trim().slice(0, 50) || "Other";
     const description = String(body.description || "").trim();
+    const imageUrl = String(body.imageUrl || "");
+    if (imageUrl && (!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(imageUrl) || imageUrl.length > 1_000_000)) {
+      return NextResponse.json({ error: "Food photo must be a compressed image under 750KB." }, { status: 400 });
+    }
     const price = Number(body.price);
     if (name.length < 2 || !Number.isFinite(price) || price <= 0 || price > 10000000) return NextResponse.json({ error: "Enter a meal name and a valid price." }, { status: 400 });
     const restaurant = await prisma.restaurant.findFirst({ where: { ownerId: session.userId, status: "ACTIVE" }, select: { id: true } });
