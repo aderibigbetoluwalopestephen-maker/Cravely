@@ -37,7 +37,8 @@ export async function GET() {
       orders: user.orders.map(order => ({
         id: order.id, number: order.orderNumber, status: order.status, totalNaira: order.totalKobo / 100,
         createdAt: order.createdAt, restaurant: order.restaurant.name, payment: order.payment?.status || "NOT_STARTED",
-        items: order.items.map(item => ({ name: item.itemName, quantity: item.quantity, unitPriceNaira: item.unitPriceKobo / 100 }))
+        items: order.items.map(item => ({ name: item.itemName, quantity: item.quantity, unitPriceNaira: item.unitPriceKobo / 100 })),
+        rider: order.delivery?.rider?.user ? { name: order.delivery.rider.user.fullName, phone: order.delivery.rider.user.phone } : null
       }))
     });
   } catch (error) {
