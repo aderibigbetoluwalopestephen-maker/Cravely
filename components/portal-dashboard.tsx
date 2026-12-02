@@ -35,6 +35,11 @@ export default function PortalDashboard({ role, username }: Props) {
   const [restaurantsLoading, setRestaurantsLoading] = useState(false);
   const [restaurantsError, setRestaurantsError] = useState("");
   const [customerWorkspace, setCustomerWorkspace] = useState<CustomerWorkspace | null>(null);\n  const [customerWorkspaceError, setCustomerWorkspaceError] = useState("");\n  const [customerWorkspaceLoading, setCustomerWorkspaceLoading] = useState(false);
+  const [riderData, setRiderData] = useState<any>(null);
+  const [riderError, setRiderError] = useState("");
+  const [riderLoading, setRiderLoading] = useState(false);
+  const [riderBusy, setRiderBusy] = useState(false);
+
   useEffect(() => {
     const refreshCart = () => setCartLines(readCart());
     refreshCart();
@@ -63,6 +68,33 @@ export default function PortalDashboard({ role, username }: Props) {
       .finally(() => { if (active) setCustomerWorkspaceLoading(false); });
     return () => { active = false; };
   }, [role]);
+  useEffect(() => {
+    if (role !== "RIDER") return;
+    let active = true;
+    const refresh = () => fetch("/api/rider/workspace", { cache: "no-store" })
+      .then(async response => { const result = await response.json(); if (!response.ok) throw new Error(result.error || "Unable to load rider jobs."); return result; })
+      .then(result => { if (active) { setRiderData(result); setRiderError(""); } })
+      .catch(error => { if (active) setRiderError(error instanceof Error ? error.message : "Unable to load rider jobs."); })
+      .finally(() => { if (active) setRiderLoading(false); });
+    setRiderLoading(true);
+    void refresh();
+    const timer = window.setInterval(() => { void refresh(); }, 20000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [role]);
+  async function riderAction(action: string, orderId?: string, available?: boolean) {
+    setRiderBusy(true); setRiderError(""); setNotice("");
+    try {
+      const response = await fetch("/api/rider/workspace", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, orderId, available }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not update delivery.");
+      setNotice(result.message || "Rider status updated.");
+      const refreshed = await fetch("/api/rider/workspace", { cache: "no-store" });
+      const data = await refreshed.json();
+      if (!refreshed.ok) throw new Error(data.error || "Unable to refresh rider data.");
+      setRiderData(data);
+    } catch (error) { setRiderError(error instanceof Error ? error.message : "Could not update delivery."); }
+    finally { setRiderBusy(false); }
+  }
   const [activeTab, setActiveTab] = useState(details.links[0]);
   const [orderStates, setOrderStates] = useState(["New", "Preparing", "Ready for pickup"]);
   const [notice, setNotice] = useState("");
@@ -181,10 +213,27 @@ export default function PortalDashboard({ role, username }: Props) {
         </>}
 
         {role === "RIDER" && <>
-          <div className="stats-grid">{[["Available jobs","2"],["Active delivery","0"],["Completed today","0"],["Today's earnings","₦0"]].map(([a,b])=><div className="stat-card" key={a}><span>{a}</span><strong>{b}</strong><small>Demo workspace</small></div>)}</div>
-          <div className="portal-section-title"><h2>Delivery opportunities</h2><span>Sample delivery queue</span></div>
-          <div className="delivery-card"><div><span className="section-kicker">DELIVERY · CRV-2041</span><h3>Rice Republic</h3><p>Pickup: Bodija, Ibadan</p><p>Drop-off: UI / Agbowo area</p></div><button className="btn" onClick={()=>setNotice("Delivery accepted in this demo. Rider assignment will be saved when the database is connected.")}>Accept delivery</button></div>
-          <div className="delivery-card"><div><span className="section-kicker">DELIVERY · CRV-2042</span><h3>Mama&apos;s Kitchen</h3><p>Pickup: Challenge, Ibadan</p><p>Drop-off: Ring Road area</p></div><button className="btn btn-outline" onClick={()=>setNotice("Delivery details opened in demo mode.")}>View details</button></div>
+          {riderError && <div className="form-error" role="alert">{riderError}</div>}
+          {riderLoading && !riderData && <div className="portal-placeholder"><h2>Loading rider workspace…</h2><p>Checking available deliveries.</p></div>}
+          {riderData && <>
+            <div className="stats-grid">
+              <div className="stat-card"><span>Available jobs</span><strong>{riderData.availableJobs.length}</strong><small>Paid orders ready for pickup</small></div>
+              <div className="stat-card"><span>My active deliveries</span><strong>{riderData.deliveries.filter((job:any)=>job.status !== "DELIVERED").length}</strong><small>Assigned to your account</small></div>
+              <div className="stat-card"><span>Completed deliveries</span><strong>{riderData.deliveries.filter((job:any)=>job.status === "DELIVERED").length}</strong><small>All-time completed</small></div>
+              <div className="stat-card"><span>Rider status</span><strong>{riderData.rider.available ? "Online" : "Busy / Offline"}</strong><small>Saved to Cravely</small></div>
+            </div>
+            <div className="delivery-card"><div><span className="section-kicker">RIDER AVAILABILITY</span><h3>{riderData.rider.available ? "You are available for deliveries" : "You are currently unavailable"}</h3><p>When online, you can accept delivery jobs ready for pickup.</p></div><button className="btn btn-outline" disabled={riderBusy} onClick={()=>void riderAction("availability",undefined,!riderData.rider.available)}>{riderData.rider.available ? "Go offline" : "Go online"}</button></div>
+            {activeTab === "Available jobs" && <>
+              <div className="portal-section-title"><h2>Available delivery jobs</h2><span>{riderData.availableJobs.length} available</span></div>
+              {riderData.availableJobs.length ? <div className="order-list">{riderData.availableJobs.map((job:any)=><article className="delivery-card" key={job.id}><div><span className="section-kicker">DELIVERY · {job.number}</span><h3>{job.restaurant}</h3><p><strong>Pickup:</strong> {job.pickupAddress}</p><p><strong>Drop-off:</strong> {job.dropAddress}</p><p><strong>Customer:</strong> {job.recipient} · {job.phone}</p><p>{job.items.map((item:any)=>item.quantity+" × "+item.name).join(", ")}</p><strong>Order value: ₦{job.totalNaira.toLocaleString("en-NG")}</strong></div><button className="btn" disabled={riderBusy || !riderData.rider.available} onClick={()=>void riderAction("accept",job.id)}>{riderBusy ? "Please wait…" : "Accept delivery"}</button></article>)}</div> : <div className="portal-placeholder"><h2>No delivery jobs available</h2><p>Paid orders marked ready for pickup by restaurants will appear here.</p></div>}
+            </>}
+            {activeTab === "My deliveries" && <>
+              <div className="portal-section-title"><h2>My deliveries</h2><span>{riderData.deliveries.length} assigned</span></div>
+              {riderData.deliveries.length ? <div className="order-list">{riderData.deliveries.map((job:any)=><article className="delivery-card" key={job.id}><div><span className="section-kicker">DELIVERY · {job.number}</span><h3>{job.restaurant}</h3><p>Pickup: {job.pickupAddress}</p><p>Drop-off: {job.dropAddress}</p><p>Customer: {job.recipient} · {job.phone}</p><span className="order-status">{job.status.replaceAll("_"," ")}</span></div>{job.status === "READY_FOR_PICKUP" ? <button className="btn" disabled={riderBusy} onClick={()=>void riderAction("picked_up",job.id)}>Confirm pickup</button> : job.status === "PICKED_UP" ? <button className="btn" disabled={riderBusy} onClick={()=>void riderAction("delivered",job.id)}>Mark delivered</button> : <strong>Completed</strong>}</article>)}</div> : <div className="portal-placeholder"><h2>No assigned deliveries</h2><p>Accept an available delivery job to see it here.</p></div>}
+            </>}
+            {activeTab === "Earnings" && <div className="portal-placeholder"><h2>Delivery earnings</h2><p>Cravely will show verified delivery payouts here when rider compensation and settlement rates are configured.</p><strong>Completed deliveries: {riderData.deliveries.filter((job:any)=>job.status === "DELIVERED").length}</strong></div>}
+            {activeTab === "Profile" && <div className="portal-placeholder"><h2>Rider profile</h2><p>Rider account: {username}</p><p>Vehicle: {riderData.rider.vehicleType || "Not specified"}</p><p>Availability: {riderData.rider.available ? "Online" : "Offline"}</p></div>}
+          </>}
         </>}
       </div>
     </main>
