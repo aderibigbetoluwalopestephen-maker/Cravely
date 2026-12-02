@@ -9,6 +9,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -31,7 +32,28 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="cravely-auth-page">
+    <>
+      <header className="auth-site-header">
+        <div className="auth-site-header-inner">
+          <Link href="/" className="brand" aria-label="Cravely home"><span className="brand-mark">c</span>cravely<span className="brand-period">.</span></Link>
+          <nav className="auth-desktop-nav" aria-label="Main navigation">
+            <Link href="/#restaurants">Discover</Link><Link href="/#how-it-works">How it works</Link><Link href="/#partner">For restaurants</Link>
+          </nav>
+          <div className="auth-header-actions">
+            <Link href="/cart" className="auth-cart-link">Your cart <span>↗</span></Link>
+            <Link href="/login" className="auth-current-link" aria-current="page">Sign in</Link>
+            <button type="button" className="auth-menu-toggle" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} aria-controls="auth-mobile-navigation" onClick={() => setMenuOpen(open => !open)}>{menuOpen ? "✕" : "☰"}</button>
+          </div>
+        </div>
+        <nav id="auth-mobile-navigation" className={`auth-mobile-navigation ${menuOpen ? "is-open" : ""}`} aria-label="Mobile navigation" aria-hidden={!menuOpen}>
+          <Link href="/#restaurants" onClick={() => setMenuOpen(false)}>Discover <small>Explore restaurants and meals</small></Link>
+          <Link href="/#how-it-works" onClick={() => setMenuOpen(false)}>How it works <small>See how ordering works</small></Link>
+          <Link href="/#partner" onClick={() => setMenuOpen(false)}>For restaurants <small>Partner with Cravely</small></Link>
+          <Link href="/cart" onClick={() => setMenuOpen(false)}>Your cart <small>Review your selected meals</small></Link>
+          <Link href="/register" onClick={() => setMenuOpen(false)}>Create account <small>Join the Cravely community</small></Link>
+        </nav>
+      </header>
+      <main className="cravely-auth-page">
       <section className="auth-visual">
         <div className="auth-visual-overlay" />
         <div className="auth-visual-top">
@@ -76,6 +98,7 @@ export default function LoginPage() {
         </div>
         <div className="auth-legal"><span>© {new Date().getFullYear()} Cravely</span><span>Made for food lovers in Ibadan, Nigeria <b>♥</b></span></div>
       </section>
-    </main>
+      </main>
+    </>
   );
 }
