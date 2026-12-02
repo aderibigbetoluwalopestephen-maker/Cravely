@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Enter a valid name, email, username (3–20 letters/numbers) and password (at least 6 characters)." }, { status: 400 });
     }
     // Demo registration: profile persistence is browser-local until the database is connected.
-    const token = createSessionToken({ username, role: "CUSTOMER", expiresAt: Date.now() + 1000 * 60 * 60 * 12 });
+    const token = createSessionToken({ username, role: "CUSTOMER", name, email, expiresAt: Date.now() + 1000 * 60 * 60 * 12 });
     const response = NextResponse.json({ success: true, username, role: "CUSTOMER", redirectTo: "/account" });
     response.cookies.set(SESSION_COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 60 * 60 * 12 });
     return response;
