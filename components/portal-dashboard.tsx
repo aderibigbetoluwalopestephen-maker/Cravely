@@ -7,6 +7,7 @@ import type { CartLine } from "@/lib/demo-menu";
 
 type Role = "ADMIN" | "CUSTOMER" | "RESTAURANT" | "RIDER";
 type Props = { role: Role; username: string };
+type LiveRestaurant = { id: string; slug: string; name: string; description: string | null; address: string; image: string | null; menu: { id: string; name: string; description: string | null; category: string; price: number; image: string | null }[] };
 
 const meals = [
   { id: 1, name: "Smoky party jollof rice", restaurant: "Rice Republic", price: 4500, image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=700&q=80", category: "Rice" },
@@ -25,12 +26,26 @@ const roleDetails: Record<Role, { title: string; subtitle: string; links: string
 export default function PortalDashboard({ role, username }: Props) {
   const details = roleDetails[role];
   const [cartLines, setCartLines] = useState<CartLine[]>([]);
+  const [liveRestaurants, setLiveRestaurants] = useState<LiveRestaurant[]>([]);
+  const [restaurantsLoading, setRestaurantsLoading] = useState(false);
+  const [restaurantsError, setRestaurantsError] = useState("");
   useEffect(() => {
     const refreshCart = () => setCartLines(readCart());
     refreshCart();
     window.addEventListener("cravely-cart-updated", refreshCart);
     return () => window.removeEventListener("cravely-cart-updated", refreshCart);
   }, []);
+  useEffect(() => {
+    if (role !== "CUSTOMER") return;
+    let active = true;
+    setRestaurantsLoading(true);
+    fetch("/api/customer/restaurants", { cache: "no-store" })
+      .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "Could not load restaurants."); return data; })
+      .then(data => { if (active) setLiveRestaurants(data.restaurants || []); })
+      .catch(error => { if (active) setRestaurantsError(error instanceof Error ? error.message : "Could not load restaurants."); })
+      .finally(() => { if (active) setRestaurantsLoading(false); });
+    return () => { active = false; };
+  }, [role]);
   const [activeTab, setActiveTab] = useState(details.links[0]);
   const [orderStates, setOrderStates] = useState(["New", "Preparing", "Ready for pickup"]);
   const [notice, setNotice] = useState("");
@@ -51,9 +66,8 @@ export default function PortalDashboard({ role, username }: Props) {
   const totalItems = cartLines.reduce((sum, line) => sum + line.quantity, 0);
   const total = cartLines.reduce((sum, line) => sum + line.price * line.quantity, 0);
 
-  function addMealToCart(meal: typeof meals[number]) {
-    const restaurantSlug = meal.restaurant.includes("Rice") ? "rice-republic" : meal.restaurant.includes("Mama") ? "mamas-kitchen" : meal.restaurant.includes("Grill") ? "grill-district" : "bun-and-beyond";
-    addCartItem({ itemId: "dashboard-" + meal.id, restaurantSlug, restaurantName: meal.restaurant, name: meal.name, price: meal.price, image: meal.image });
+  function addMealToCart(restaurant: LiveRestaurant, meal: LiveRestaurant["menu"][number]) {
+    addCartItem({ itemId: meal.id, restaurantSlug: restaurant.slug, restaurantName: restaurant.name, name: meal.name, price: meal.price, image: meal.image || restaurant.image || "" });
   }
 
   async function logout() {
@@ -81,8 +95,19 @@ export default function PortalDashboard({ role, username }: Props) {
 
         {role === "CUSTOMER" && activeTab === "Discover food" && <>
           <div className="portal-banner"><div><span>MADE FOR YOUR CRAVINGS</span><h2>Something delicious<br/>is just around the corner.</h2><p>Discover meals from local kitchens around Ibadan.</p></div><div className="banner-symbol">✳</div></div>
-          <div className="portal-section-title"><h2>Popular around you</h2><span>Sample menu · Ibadan</span></div>
-          <div className="meal-grid">{meals.map(meal=><article className="meal-card" key={meal.id}><img src={meal.image} alt={meal.name}/><div className="meal-card-body"><small>{meal.restaurant}</small><h3>{meal.name}</h3><div className="meal-card-bottom"><strong>₦{meal.price.toLocaleString("en-NG")}</strong><button onClick={()=>addMealToCart(meal)}>+ Add</button></div>{cartLines.find(line => line.itemId === "dashboard-" + meal.id) ? <small className="quantity-note">{cartLines.find(line => line.itemId === "dashboard-" + meal.id)?.quantity} in your basket</small> : null}</div></article>)}</div>
+          <div className="portal-section-title"><h2>Restaurants around you</h2><span>Approved Cravely partners · Ibadan</span></div>
+          {restaurantsLoading && <div className="portal-placeholder compact"><h2>Finding restaurants…</h2><p>Loading approved restaurants and available menus.</p></div>}
+          {restaurantsError && <div className="form-error" role="alert">{restaurantsError}</div>}
+          {!restaurantsLoading && !restaurantsError && liveRestaurants.length === 0 && <div className="portal-placeholder compact"><h2>No restaurants are live yet</h2><p>New restaurant partners will appear here after the Cravely team approves their applications and they add available menu items.</p></div>}
+          <div className="meal-grid">{liveRestaurants.map(restaurant=><article className="meal-card" key={restaurant.id}>
+            <img src={restaurant.image || "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80"} alt={restaurant.name}/>
+            <div className="meal-card-body"><small>{restaurant.address}</small><h3>{restaurant.name}</h3><p>{restaurant.description || "Explore meals from this Cravely restaurant."}</p>
+              {restaurant.menu.length === 0 ? <small>No available meals yet.</small> : restaurant.menu.map(meal=><div key={meal.id} style={{borderTop:"1px solid var(--line, #eee)",paddingTop:10,marginTop:10}}>
+                <div style={{display:"flex",gap:10,alignItems:"center"}}>{meal.image && <img src={meal.image} alt="" style={{width:54,height:54,objectFit:"cover",borderRadius:9}}/>}<div style={{flex:1,minWidth:0}}><strong>{meal.name}</strong><small style={{display:"block"}}>{meal.category}</small></div></div>
+                <div className="meal-card-bottom"><strong>₦{meal.price.toLocaleString("en-NG")}</strong><button onClick={()=>addMealToCart(restaurant,meal)}>+ Add</button></div>
+                {cartLines.find(line => line.itemId === meal.id) ? <small className="quantity-note">{cartLines.find(line => line.itemId === meal.id)?.quantity} in your basket</small> : null}
+              </div>)}
+            </div></article>)}</div>
           <div className="checkout-strip"><div><strong>Your basket</strong><span>{totalItems} items · ₦{total.toLocaleString("en-NG")}</span></div><Link className="btn" aria-disabled={!totalItems} href={totalItems ? "/cart" : "#"} onClick={event => { if (!totalItems) event.preventDefault(); }}>Continue to checkout →</Link></div>
         </>}
 
