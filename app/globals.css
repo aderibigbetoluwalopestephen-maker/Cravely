@@ -362,3 +362,25 @@ body{background:#fffdfb}
  .menu-hero{height:285px;margin:18px 0 28px}.menu-category-tabs{top:61px}
  .cart-layout,.checkout-layout{padding-top:32px}
 }
+
+
+/* Chowdeck-inspired customer ordering polish for Cravely */
+.header-cart-link{gap:9px}
+.header-cart-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:50px;background:#6542c8;color:#fff;font-size:9px}
+.popular-meals-section{padding:48px 0 58px;background:#fff}
+.popular-meals-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.popular-meal-card{overflow:hidden;border:1px solid #eee9f2;border-radius:17px;background:#fff;box-shadow:0 5px 22px rgba(43,30,67,.045);transition:transform .2s,box-shadow .2s}
+.popular-meal-card:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(43,30,67,.09)}
+.popular-meal-image{height:190px;display:block;position:relative;overflow:hidden;background:#f2edff}
+.popular-meal-image img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.popular-meal-card:hover .popular-meal-image img{transform:scale(1.04)}
+.popular-meal-image span{position:absolute;left:12px;top:12px;padding:7px 10px;border-radius:99px;background:rgba(255,255,255,.94);color:#51369a;font-size:9px;font-weight:850}
+.popular-meal-info{padding:15px 16px 16px}
+.popular-meal-info>small{color:#8b8292;font-size:10px;font-weight:700}
+.popular-meal-info h3{font-size:14px;letter-spacing:-.25px;margin:6px 0 15px}
+.popular-meal-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.popular-meal-bottom strong{font-size:14px}
+.popular-meal-bottom button{border:0;border-radius:9px;background:#f0eaff;color:#51369a;padding:9px 13px;font-size:10px;font-weight:850}
+.popular-meal-bottom button:hover{background:#6542c8;color:#fff}
+@media(max-width:850px){.popular-meals-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.popular-meals-section{padding:35px 0}.popular-meals-grid{grid-template-columns:1fr 1fr;gap:10px}.popular-meal-image{height:125px}.popular-meal-info{padding:11px}.popular-meal-info h3{font-size:11px;min-height:31px;margin:5px 0 10px}.popular-meal-info>small{font-size:8px}.popular-meal-bottom strong{font-size:11px}.popular-meal-bottom button{padding:8px 9px;font-size:9px}}
