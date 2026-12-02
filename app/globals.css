@@ -477,3 +477,41 @@ body{background:#fffdfb}
   .mobile-menu-location strong{color:#4b3b70}
 }
 @media(min-width:561px){.mobile-navigation{display:none!important}}
+
+
+/* Sign-in page navigation: shared Cravely alignment with compact mobile dropdown */
+.auth-site-header{height:76px;position:sticky;top:0;z-index:50;background:rgba(251,248,243,.96);border-bottom:1px solid rgba(32,29,26,.08);backdrop-filter:blur(16px)}
+.auth-site-header-inner{width:min(1160px,calc(100% - 48px));height:100%;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:28px}
+.auth-site-header .brand{justify-self:start;color:var(--ink);white-space:nowrap}
+.auth-site-header .brand-mark{background:var(--orange)}
+.auth-site-header .brand-period{color:var(--orange)}
+.auth-desktop-nav{display:flex;align-items:center;justify-content:center;gap:clamp(18px,3vw,34px);white-space:nowrap}
+.auth-desktop-nav a{font-size:13px;font-weight:700;color:#625b55;transition:color .2s}
+.auth-desktop-nav a:hover{color:var(--orange-dark)}
+.auth-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.auth-cart-link{font-size:12px;font-weight:750;color:#625b55;padding:11px 13px;border-radius:999px}
+.auth-cart-link:hover{background:#fff}
+.auth-current-link{display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;border-radius:999px;background:var(--orange);color:#fff;font-size:12px;font-weight:800;white-space:nowrap}
+.auth-current-link:hover{background:var(--orange-dark)}
+.auth-menu-toggle,.auth-mobile-navigation{display:none}
+.cravely-auth-page{min-height:calc(100vh - 76px)}
+@media(max-width:760px){
+ .auth-site-header{height:66px}
+ .auth-site-header-inner{width:calc(100% - 30px);grid-template-columns:1fr auto;gap:12px}
+ .auth-desktop-nav,.auth-cart-link{display:none}
+ .auth-header-actions{gap:0}
+ .auth-current-link{padding:10px 15px;margin-right:9px;font-size:11px}
+ .auth-menu-toggle{width:41px;height:41px;display:grid;place-items:center;border:0;border-radius:12px;background:#6542c8;color:#fff;font-size:19px;font-weight:700;box-shadow:0 7px 16px rgba(101,66,200,.2)}
+ .auth-mobile-navigation{position:absolute;top:calc(100% + 8px);left:14px;right:14px;display:flex;flex-direction:column;gap:3px;padding:10px;border:1px solid #eee8f5;border-radius:17px;background:rgba(255,255,255,.99);box-shadow:0 18px 45px rgba(37,25,58,.15);opacity:0;visibility:hidden;transform:translateY(-8px);pointer-events:none;transition:opacity .2s ease,transform .2s ease,visibility .2s}
+ .auth-mobile-navigation.is-open{opacity:1;visibility:visible;transform:translateY(0);pointer-events:auto}
+ .auth-mobile-navigation a{display:flex;flex-direction:column;gap:4px;padding:12px 13px;border-radius:11px;color:#292235;font-size:12px;font-weight:800}
+ .auth-mobile-navigation a:hover,.auth-mobile-navigation a:active{background:#f6f2ff;color:#56399a}
+ .auth-mobile-navigation small{color:#918a9b;font-size:10px;font-weight:550}
+ .cravely-auth-page{min-height:calc(100vh - 66px)}
+}
+@media(max-width:380px){
+ .auth-site-header-inner{width:calc(100% - 22px)}
+ .auth-site-header .brand{font-size:22px;gap:7px}
+ .auth-site-header .brand-mark{width:32px;height:32px}
+ .auth-current-link{padding:9px 12px;margin-right:7px}
+}
