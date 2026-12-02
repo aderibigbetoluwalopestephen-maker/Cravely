@@ -45,10 +45,33 @@ export default function RestaurantWorkspace({ username }: { username: string }) 
     finally { setSaving(false); }
   }
 
+  async function compressMealPhoto(file?: File) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { setError("Choose a valid food image."); return; }
+    if (file.size > 8 * 1024 * 1024) { setError("Food image must be 8MB or smaller."); return; }
+    setError("");
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, 1000 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Could not process this image.");
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      let quality = 0.76;
+      let dataUrl = canvas.toDataURL("image/jpeg", quality);
+      while (dataUrl.length > 1_000_000 && quality > 0.4) { quality -= 0.08; dataUrl = canvas.toDataURL("image/jpeg", quality); }
+      if (dataUrl.length > 1_000_000) throw new Error("This image is too large after compression. Choose another photo.");
+      setMeal(current => ({ ...current, imageUrl: dataUrl }));
+    } catch (err) { setError(err instanceof Error ? err.message : "Could not process food image."); }
+  }
+
   async function addMeal(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const ok = await request("/api/restaurant/workspace", "POST", { ...meal, price: Number(meal.price) });
-    if (ok) setMeal({ name: "", category: "Rice", description: "", price: "" });
+    if (ok) setMeal({ name: "", category: "Rice", description: "", price: "", imageUrl: "" });
   }
 
   async function updateOrder(order: Order, status: string) {
@@ -98,6 +121,8 @@ export default function RestaurantWorkspace({ username }: { username: string }) 
               <label>Category<input required value={meal.category} onChange={e => setMeal(v => ({...v,category:e.target.value}))} placeholder="Rice, Swallow, Grills…"/></label>
               <label>Description<input value={meal.description} onChange={e => setMeal(v => ({...v,description:e.target.value}))} placeholder="Describe this meal"/></label>
               <label>Price (₦)<input required type="number" min="1" step="1" value={meal.price} onChange={e => setMeal(v => ({...v,price:e.target.value}))} placeholder="4500"/></label>
+              <label>Food photo <span className="auth-muted">(optional · JPG, PNG or WEBP, max 8MB)</span><input type="file" accept="image/*" onChange={e => void compressMealPhoto(e.target.files?.[0])}/></label>
+              {meal.imageUrl && <div><img src={meal.imageUrl} alt="Food preview" style={{width:110,height:90,objectFit:"cover",borderRadius:10}}/><button type="button" className="small-link danger-link" onClick={() => setMeal(v => ({...v,imageUrl:""}))}>Remove photo</button></div>}
               <button className="btn" type="submit" disabled={saving}>+ Add menu item</button>
             </form>
             {data.menu.length ? <div className="restaurant-menu-list">{data.menu.map(item => <div className="restaurant-menu-row" key={item.id}>{item.image && <img src={item.image} alt={item.name} style={{width:64,height:64,objectFit:"cover",borderRadius:10}}/>}<div><strong>{item.name}</strong><span>{item.category} · {money(item.price)}</span>{item.description && <small>{item.description}</small>}</div><span className={item.available ? "availability-on" : "availability-off"}>{item.available ? "Available" : "Unavailable"}</span><button className="small-link" disabled={saving} onClick={() => void request("/api/restaurant/menu/" + item.id,"PATCH",{available:!item.available})}>{item.available ? "Mark unavailable" : "Make available"}</button><button className="small-link danger-link" disabled={saving} onClick={() => { if (window.confirm("Remove " + item.name + " from your menu?")) void request("/api/restaurant/menu/" + item.id,"DELETE"); }}>Remove</button></div>)}</div> : <div className="portal-placeholder compact"><h2>Your menu is empty</h2><p>Add your first meal using the form above.</p></div>}
