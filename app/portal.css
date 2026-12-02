@@ -157,3 +157,26 @@
 .availability-off{background:#f3eeee;color:#9b5c5c}
 @media(max-width:900px){.restaurant-menu-form{grid-template-columns:1fr 1fr}.restaurant-menu-form label:first-child{grid-column:1/-1}}
 @media(max-width:560px){.restaurant-menu-form{grid-template-columns:1fr}.restaurant-menu-form label:first-child{grid-column:auto}.restaurant-menu-row{gap:8px;flex-wrap:wrap}.restaurant-menu-row>div{flex-basis:100%}.restaurant-menu-row .availability-on,.restaurant-menu-row .availability-off{margin-right:auto}}
+
+/* Customer dashboard food discovery restoration */
+.account-top-inner>div{gap:20px}
+.account-discover-head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin:36px 0 16px}
+.account-discover-head h2{font-size:22px;letter-spacing:-.8px;margin:8px 0 5px}
+.account-discover-head p{font-size:11px;color:#8b8179;margin:0}
+.account-discover-head>a{font-size:10px;font-weight:800;color:#6542c8;white-space:nowrap}
+.account-restaurant-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.account-restaurant-card{min-width:0;border:1px solid #eee8df;border-radius:12px;overflow:hidden;background:#fff;transition:transform .2s,box-shadow .2s}
+.account-restaurant-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(40,29,22,.08)}
+.account-restaurant-card img{display:block;width:100%;height:112px;object-fit:cover}
+.account-restaurant-card>div{padding:11px}
+.account-restaurant-card strong,.account-restaurant-card span,.account-restaurant-card small{display:block}
+.account-restaurant-card strong{font-size:11px;color:#292331}
+.account-restaurant-card span{font-size:9px;color:#817970;margin-top:5px;min-height:25px}
+.account-restaurant-card small{font-size:8px;color:#8061bf;margin-top:8px;line-height:1.5}
+.account-order-cta{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:17px;padding:17px;border-radius:12px;background:#f2edfc;border:1px solid #e8e0f8}
+.account-order-cta strong,.account-order-cta span{display:block}
+.account-order-cta strong{font-size:11px}
+.account-order-cta span{font-size:9px;color:#82788e;margin-top:5px}
+.account-order-cta>a{background:#6542c8;color:#fff;border-radius:8px;padding:10px 13px;font-size:9px;font-weight:800;white-space:nowrap}
+@media(max-width:800px){.account-layout{grid-template-columns:1fr;gap:18px;padding-top:22px}.account-side{position:static}.account-side nav{display:flex;overflow-x:auto}.account-side nav button{white-space:nowrap}.account-restaurant-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.account-top-inner>div{gap:12px}.account-top-inner a:not(.account-logo),.account-top-inner button{font-size:9px}.account-main h1{font-size:27px}.account-stat-grid{gap:7px}.account-stat-grid article{padding:12px}.account-stat-grid strong{font-size:21px}.account-quick-links{grid-template-columns:1fr}.account-restaurant-grid{grid-template-columns:1fr 1fr;gap:8px}.account-restaurant-card img{height:95px}.account-restaurant-card>div{padding:9px}.account-order-cta{align-items:flex-start;flex-direction:column}}
