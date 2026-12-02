@@ -180,3 +180,100 @@
 .account-order-cta>a{background:#6542c8;color:#fff;border-radius:8px;padding:10px 13px;font-size:9px;font-weight:800;white-space:nowrap}
 @media(max-width:800px){.account-layout{grid-template-columns:1fr;gap:18px;padding-top:22px}.account-side{position:static}.account-side nav{display:flex;overflow-x:auto}.account-side nav button{white-space:nowrap}.account-restaurant-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.account-top-inner>div{gap:12px}.account-top-inner a:not(.account-logo),.account-top-inner button{font-size:9px}.account-main h1{font-size:27px}.account-stat-grid{gap:7px}.account-stat-grid article{padding:12px}.account-stat-grid strong{font-size:21px}.account-quick-links{grid-template-columns:1fr}.account-restaurant-grid{grid-template-columns:1fr 1fr;gap:8px}.account-restaurant-card img{height:95px}.account-restaurant-card>div{padding:9px}.account-order-cta{align-items:flex-start;flex-direction:column}}
+
+
+/* Account page layout and readability refinement */
+.account-page{padding-bottom:56px;overflow-x:hidden}
+.account-top{height:76px;position:relative;z-index:2}
+.account-top-inner{width:min(100% - 48px,1240px);margin:0 auto}
+.account-logo{font-size:27px}
+.account-top-inner>div{gap:26px}
+.account-top-inner a:not(.account-logo),.account-top-inner button{font-size:12px}
+.account-layout{width:min(100% - 48px,1240px);margin:0 auto;grid-template-columns:250px minmax(0,1fr);gap:28px;padding-top:34px}
+.account-side{padding:25px 20px;border-radius:18px;box-shadow:0 8px 28px rgba(44,32,66,.035)}
+.account-side nav{gap:6px}
+.account-side nav button{display:flex;align-items:center;min-height:43px;padding:11px 13px;font-size:12px;transition:background .18s,color .18s}
+.account-main{min-width:0;padding:clamp(25px,3.2vw,42px);border-radius:18px;box-shadow:0 8px 28px rgba(44,32,66,.035)}
+.account-main h1{font-size:clamp(30px,3vw,39px);line-height:1.12;letter-spacing:-1.7px}
+.account-intro{max-width:650px;font-size:13px;line-height:1.75}
+.account-stat-grid{gap:14px;margin:25px 0 18px}
+.account-stat-grid article{min-width:0;padding:18px 19px}
+.account-stat-grid strong{font-size:29px}
+.account-stat-grid span{font-size:11px}
+.account-quick-links{gap:11px}
+.account-quick-links button{min-width:0;padding:14px;font-size:11px;line-height:1.45;cursor:pointer}
+.account-discover-head{margin-top:39px}
+.account-discover-head h2{font-size:25px}
+.account-discover-head p{font-size:12px;line-height:1.6}
+.account-restaurant-grid{gap:15px}
+.account-restaurant-card{display:block;min-width:0;text-decoration:none;border-radius:14px}
+.account-restaurant-card img{height:145px}
+.account-restaurant-card>div{padding:14px}
+.account-restaurant-card strong{font-size:13px;line-height:1.4}
+.account-restaurant-card span{font-size:10px;line-height:1.5;min-height:30px}
+.account-restaurant-card small{font-size:9px;line-height:1.6}
+.account-order-cta{padding:20px;border-radius:14px}
+.account-order-cta strong{font-size:13px}
+.account-order-cta span{font-size:10px}
+.account-order-cta>a{font-size:10px;padding:12px 15px}
+.account-form{width:100%}
+.account-form input,.account-address-form textarea{width:100%;min-width:0;box-sizing:border-box}
+.account-address-form{align-items:stretch}
+.account-address-form .account-primary{white-space:nowrap}
+.account-order>div{align-items:center;flex-wrap:wrap}
+.account-order p{line-height:1.65;color:#655d69}
+.account-fav-list>div{gap:12px}
+.account-notice{align-items:center;gap:12px}
+@media(max-width:900px){
+ .account-layout{grid-template-columns:1fr;gap:18px;padding-top:24px}
+ .account-side{position:static;padding:18px 20px}
+ .account-side nav{display:flex;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+ .account-side nav button{white-space:nowrap;flex:0 0 auto}
+ .account-avatar{width:48px;height:48px;margin:13px 0 9px;font-size:20px}
+ .account-side>p{margin-bottom:14px}
+ .account-main{padding:27px}
+ .account-restaurant-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:640px){
+ .account-top{height:64px}
+ .account-top-inner,.account-layout{width:calc(100% - 30px)}
+ .account-top-inner>div{gap:13px}
+ .account-top-inner a:not(.account-logo),.account-top-inner button{font-size:10px}
+ .account-logo{font-size:24px}
+ .account-layout{padding-top:16px;gap:13px}
+ .account-side{padding:15px;border-radius:14px}
+ .account-side h2{font-size:15px}
+ .account-side nav{margin:0 -2px}
+ .account-side nav button{padding:10px 11px;font-size:10px}
+ .account-main{padding:21px 16px;border-radius:14px}
+ .account-main h1{font-size:29px}
+ .account-intro{font-size:12px}
+ .account-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:20px 0 14px}
+ .account-stat-grid article{padding:12px 9px;border-radius:10px}
+ .account-stat-grid strong{font-size:22px}
+ .account-stat-grid span{font-size:9px;line-height:1.4}
+ .account-quick-links{grid-template-columns:1fr;gap:8px}
+ .account-quick-links button{padding:12px;font-size:10px}
+ .account-discover-head{align-items:flex-start;flex-direction:column;margin:29px 0 13px}
+ .account-discover-head h2{font-size:22px}
+ .account-discover-head>a{font-size:10px}
+ .account-restaurant-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .account-restaurant-card{border-radius:11px}
+ .account-restaurant-card img{height:105px}
+ .account-restaurant-card>div{padding:10px}
+ .account-restaurant-card strong{font-size:11px}
+ .account-restaurant-card span{font-size:9px;min-height:28px}
+ .account-restaurant-card small{font-size:8px}
+ .account-order-cta{padding:15px;gap:12px}
+ .account-order-cta>a{width:100%;justify-content:center;text-align:center}
+ .account-address-form{flex-direction:column}
+ .account-address-form .account-primary{width:100%}
+ .account-order>div{align-items:flex-start;flex-direction:column}
+}
+@media(max-width:380px){
+ .account-stat-grid{grid-template-columns:1fr}
+ .account-stat-grid article{display:flex;align-items:center;justify-content:space-between}
+ .account-restaurant-grid{grid-template-columns:1fr}
+ .account-restaurant-card{display:grid;grid-template-columns:105px minmax(0,1fr)}
+ .account-restaurant-card img{height:100%;min-height:112px}
+}
