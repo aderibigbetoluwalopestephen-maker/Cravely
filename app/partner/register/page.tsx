@@ -4,7 +4,7 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 
 export default function PartnerRegisterPage() {
-  const [form, setForm] = useState({ ownerName: "", email: "", username: "", phone: "", password: "", restaurantName: "", address: "", description: "" });
+  const [form, setForm] = useState({ ownerName: "", email: "", username: "", phone: "", password: "", restaurantName: "", address: "", description: "", imageUrl: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   function update(field: keyof typeof form, value: string) { setForm(current => ({ ...current, [field]: value })); }
@@ -33,6 +33,8 @@ export default function PartnerRegisterPage() {
         <form className="auth-form" onSubmit={submit}>
           <label>Restaurant name<input value={form.restaurantName} onChange={e=>update("restaurantName",e.target.value)} placeholder="e.g. The Native Pot" required minLength={2}/></label>
           <label>Restaurant address in Ibadan<input value={form.address} onChange={e=>update("address",e.target.value)} placeholder="Street, area, Ibadan" required minLength={8}/></label>
+          <label>Restaurant image URL <span className="auth-muted">(optional · HTTPS link)</span><input type="url" value={form.imageUrl} onChange={e=>update("imageUrl",e.target.value)} placeholder="https://example.com/your-restaurant-photo.jpg"/></label>
+          {form.imageUrl && <img src={form.imageUrl} alt="Restaurant preview" style={{width:"100%",maxHeight:180,objectFit:"cover",borderRadius:14}} onError={e=>{e.currentTarget.style.display="none";}}/>}
           <label>Short description <span className="auth-muted">(optional)</span><input value={form.description} onChange={e=>update("description",e.target.value)} placeholder="What makes your food special?"/></label>
           <div className="section-kicker" style={{marginTop:10}}>Owner account</div>
           <label>Owner&apos;s full name<input autoComplete="name" value={form.ownerName} onChange={e=>update("ownerName",e.target.value)} placeholder="Your full name" required minLength={2}/></label>
