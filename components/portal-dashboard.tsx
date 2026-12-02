@@ -83,7 +83,13 @@ export default function PortalDashboard({ role, username }: Props) {
   const total = cartLines.reduce((sum, line) => sum + line.price * line.quantity, 0);
 
   function addMealToCart(restaurant: LiveRestaurant, meal: LiveRestaurant["menu"][number]) {
+    const current = readCart();
+    if (current.length && current.some(line => line.restaurantSlug !== restaurant.slug)) {
+      setNotice("Cravely currently checks out one restaurant at a time. Complete or clear your current cart before ordering from another restaurant.");
+      return;
+    }
     addCartItem({ itemId: meal.id, restaurantSlug: restaurant.slug, restaurantName: restaurant.name, name: meal.name, price: meal.price, image: meal.image || restaurant.image || "" });
+    setNotice(meal.name + " added to your cart.");
   }
 
   async function logout() {
