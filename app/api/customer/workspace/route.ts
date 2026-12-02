@@ -21,7 +21,7 @@ export async function GET() {
           include: {
             restaurant: { select: { name: true } },
             items: { select: { itemName: true, quantity: true, unitPriceKobo: true } },
-            payment: { select: { status: true } }
+            payment: { select: { status: true } },\n            delivery: { include: { rider: { include: { user: { select: { fullName: true, phone: true } } } } } }
           }
         }
       }
