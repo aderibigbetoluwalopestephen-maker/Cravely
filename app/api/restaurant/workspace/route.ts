@@ -15,7 +15,7 @@ export async function GET() {
   });
   if (!restaurant) return NextResponse.json({ error: "No restaurant is linked to this account." }, { status: 404 });
   return NextResponse.json({
-    restaurant: { id: restaurant.id, name: restaurant.name, address: restaurant.address, status: restaurant.status, isOpen: restaurant.isOpen },
+    restaurant: { id: restaurant.id, name: restaurant.name, address: restaurant.address, image: restaurant.imageUrl, description: restaurant.description, status: restaurant.status, isOpen: restaurant.isOpen },
     menu: restaurant.menuItems.map(item => ({ id: item.id, name: item.name, description: item.description, category: item.category?.name || "Other", price: item.priceKobo / 100, available: item.isAvailable })),
     orders: restaurant.orders.map(order => ({ id: order.id, orderNumber: order.orderNumber, status: order.status, total: order.totalKobo / 100, createdAt: order.createdAt, customer: order.customer.fullName, phone: order.customer.phone, items: order.items.map(item => ({ name: item.itemName, quantity: item.quantity })) }))
   });
