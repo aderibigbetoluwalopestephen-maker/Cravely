@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { addCartItem, readCart, type CartLine } from "@/lib/cart";
+import { addCartItem, readCart } from "@/lib/cart";
+import type { CartLine } from "@/lib/demo-menu";
 
 type Role = "ADMIN" | "CUSTOMER" | "RESTAURANT" | "RIDER";
 type Props = { role: Role; username: string };
@@ -23,7 +24,6 @@ const roleDetails: Record<Role, { title: string; subtitle: string; links: string
 
 export default function PortalDashboard({ role, username }: Props) {
   const details = roleDetails[role];
-  const [cart, setCart] = useState<Record<number, number>>({});
   const [cartLines, setCartLines] = useState<CartLine[]>([]);
   useEffect(() => {
     const refreshCart = () => setCartLines(readCart());
