@@ -6,7 +6,7 @@ import {
   faBowlFood, faUtensils, faBurger, faDrumstickBite, faGlassWater,
   faLocationDot, faChevronDown, faMagnifyingGlass, faStar, faMotorcycle,
   faWandMagicSparkles, faArrowUpRightFromSquare, faClock, faTruckFast,
-  faArrowRight, faShieldHeart, faLeaf, faSliders
+  faArrowRight, faShieldHeart, faLeaf, faSliders, faCartShopping
 } from "@fortawesome/free-solid-svg-icons";
 
 const categories = [
@@ -58,7 +58,7 @@ export default function Home() {
           </nav>
           <div className="header-actions">
             <span className="location-pill"><FontAwesomeIcon icon={faLocationDot} /> <span>Ibadan, Nigeria</span> <FontAwesomeIcon icon={faChevronDown} /></span>
-            <a className="btn header-login" href="/login">Sign in <FontAwesomeIcon icon={faArrowUpRightFromSquare} /></a>
+            <a className="header-cart-link" href="/cart"><FontAwesomeIcon icon={faCartShopping} /> Cart</a><a className="btn header-login" href="/login">Sign in <FontAwesomeIcon icon={faArrowUpRightFromSquare} /></a>
           </div>
         </div>
       </header>
@@ -69,7 +69,7 @@ export default function Home() {
             <div className="hero-content">
               <div className="hero-label"><span className="hero-label-dot" /> GOOD FOOD. GOOD MOOD.</div>
               <h1>Big cravings.<br /><span>Beautifully</span> handled.</h1>
-              <p className="hero-copy">Find the meals you love from kitchens around your city. A few taps, a delicious meal, and more time for what matters.</p>
+              <p className="hero-copy">Discover crave-worthy meals from kitchens around Ibadan. Find a restaurant, explore its menu and build your order in just a few taps.</p>
               <div className="hero-search-wrap">
                 <div className="search-box hero-search">
                   <span className="search-icon"><FontAwesomeIcon icon={faMagnifyingGlass} /></span>
@@ -100,7 +100,7 @@ export default function Home() {
         <section className="section discover-section" id="restaurants">
           <div className="container">
             <div className="section-head">
-              <div><div className="section-kicker">A LITTLE OF WHAT YOU LOVE</div><h2>What are you craving?</h2><p className="section-sub">Pick a category and find your next favourite.</p></div>
+              <div><div className="section-kicker">A LITTLE OF WHAT YOU LOVE</div><h2>What sounds delicious today?</h2><p className="section-sub">Pick a category and find your next favourite.</p></div>
               <a className="text-link" href="#restaurant-list">Explore restaurants <FontAwesomeIcon icon={faArrowUpRightFromSquare} /></a>
             </div>
             <div className="category-grid category-grid-new">
@@ -114,7 +114,7 @@ export default function Home() {
         <section className="section restaurant-section" id="restaurant-list">
           <div className="container">
             <div className="section-head restaurant-section-head">
-              <div><div className="section-kicker">GOOD FOOD IS NEVER FAR</div><h2>Worth getting hungry for.</h2><p className="section-sub">A taste of the restaurants coming to Cravely.</p></div>
+              <div><div className="section-kicker">GOOD FOOD IS NEVER FAR</div><h2>Find your next favourite.</h2><p className="section-sub">Explore our restaurant previews and sample menus.</p></div>
               <label className="sort-control"><FontAwesomeIcon icon={faSliders} /><select aria-label="Sort restaurants" value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="recommended">Recommended</option><option value="rating">Top rated</option></select></label>
             </div>
             <div className="restaurant-grid restaurant-grid-new">
