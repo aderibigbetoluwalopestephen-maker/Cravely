@@ -1,7 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { demoRestaurants } from "../lib/demo-menu";
+import { addCartItem, cartCount, readCart } from "../lib/cart";
 import {
   faBowlFood, faUtensils, faBurger, faDrumstickBite, faGlassWater,
   faLocationDot, faChevronDown, faMagnifyingGlass, faStar, faMotorcycle,
@@ -33,6 +35,14 @@ export default function Home() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("recommended");
+  const [basketCount, setBasketCount] = useState(0);
+  useEffect(() => {
+    const refresh = () => setBasketCount(cartCount(readCart()));
+    refresh();
+    window.addEventListener("cravely-cart-updated", refresh);
+    return () => window.removeEventListener("cravely-cart-updated", refresh);
+  }, []);
+  const featuredMeals = demoRestaurants.flatMap((restaurant) => restaurant.menu.filter((item) => item.popular).map((item) => ({ ...item, restaurantSlug: restaurant.slug, restaurantName: restaurant.name }))).slice(0, 6);
 
   const filteredRestaurants = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -58,7 +68,7 @@ export default function Home() {
           </nav>
           <div className="header-actions">
             <span className="location-pill"><FontAwesomeIcon icon={faLocationDot} /> <span>Ibadan, Nigeria</span> <FontAwesomeIcon icon={faChevronDown} /></span>
-            <a className="header-cart-link" href="/cart"><FontAwesomeIcon icon={faCartShopping} /> Cart</a><a className="btn header-login" href="/login">Sign in <FontAwesomeIcon icon={faArrowUpRightFromSquare} /></a>
+            <a className="header-cart-link" href="/cart"><FontAwesomeIcon icon={faCartShopping} /> Cart <span className="header-cart-count">{basketCount}</span></a><a className="btn header-login" href="/login">Sign in <FontAwesomeIcon icon={faArrowUpRightFromSquare} /></a>
           </div>
         </div>
       </header>
@@ -108,6 +118,22 @@ export default function Home() {
                 <span className="category-emoji"><FontAwesomeIcon icon={category.icon} /></span><strong>{category.name}</strong><small>{category.count}</small>
               </button>)}
             </div>
+          </div>
+        </section>
+
+        <section className="section popular-meals-section" id="popular-meals">
+          <div className="container">
+            <div className="section-head">
+              <div><div className="section-kicker">CUSTOMER FAVOURITES</div><h2>Popular meals right now.</h2><p className="section-sub">A few delicious picks to get your order started.</p></div>
+              <a className="text-link" href="#restaurant-list">See all restaurants <FontAwesomeIcon icon={faArrowUpRightFromSquare} /></a>
+            </div>
+            <div className="popular-meals-grid">
+              {featuredMeals.map((item) => <article className="popular-meal-card" key={item.id}>
+                <a className="popular-meal-image" href={"/restaurant/" + item.restaurantSlug}><img src={item.image} alt={item.name} loading="lazy"/><span>Popular pick</span></a>
+                <div className="popular-meal-info"><small>{item.restaurantName}</small><a href={"/restaurant/" + item.restaurantSlug}><h3>{item.name}</h3></a><div className="popular-meal-bottom"><strong>₦{item.price.toLocaleString("en-NG")}</strong><button onClick={() => addCartItem({itemId:item.id,restaurantSlug:item.restaurantSlug,restaurantName:item.restaurantName,name:item.name,price:item.price,image:item.image})}>+ Add</button></div></div>
+              </article>)}
+            </div>
+            <p className="demo-disclaimer">These featured meals are sample listings for the Cravely preview.</p>
           </div>
         </section>
 
