@@ -14,18 +14,7 @@ export default function LoginPage() {
     setError("");
     setLoading(true);
     try {
-      let response: Response | null = null;
-      try {
-        const saved = JSON.parse(localStorage.getItem("cravely-demo-account") || "null");
-        if (saved && saved.username === username.trim().toLowerCase()) {
-          const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(password));
-          const hash = Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
-          if (hash === saved.passwordHash) {
-            response = await fetch("/api/auth/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: saved.username, name: saved.name, email: saved.email, password }) });
-          }
-        }
-      } catch {}
-      if (!response) response = await fetch("/api/auth/login", {
+      const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password })
@@ -56,12 +45,12 @@ export default function LoginPage() {
         <h2>Sign in to continue</h2>
         <p className="auth-muted">Enter your account details below.</p>
         <form onSubmit={handleSubmit} className="auth-form">
-          <label>Username<input autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)} placeholder="Enter your username" required /></label>
+          <label>Username or email<input autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)} placeholder="Enter your username" required /></label>
           <label>Password<input autoComplete="current-password" type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password" required /></label>
           {error && <div className="form-error" role="alert">{error}</div>}
           <button className="btn auth-submit" disabled={loading}>{loading ? "Signing in..." : "Sign in →"}</button>
         </form>
-        <div className="demo-note"><strong>Demo access</strong><span>Admin: admin / admin</span><span>Customer: user123 / users</span><span>Restaurant: restaurant1 / restaurant</span></div>
+
         <p className="account-switch">New to Cravely? <Link href="/register">Create an account</Link></p><Link href="/" className="back-link">← Back to Cravely home</Link>
       </div>
     </section>
