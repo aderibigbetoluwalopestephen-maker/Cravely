@@ -16,7 +16,7 @@ export async function GET() {
   if (!restaurant) return NextResponse.json({ error: "No restaurant is linked to this account." }, { status: 404 });
   return NextResponse.json({
     restaurant: { id: restaurant.id, name: restaurant.name, address: restaurant.address, image: restaurant.imageUrl, description: restaurant.description, status: restaurant.status, isOpen: restaurant.isOpen },
-    menu: restaurant.menuItems.map(item => ({ id: item.id, name: item.name, description: item.description, category: item.category?.name || "Other", price: item.priceKobo / 100, available: item.isAvailable })),
+    menu: restaurant.menuItems.map(item => ({ id: item.id, name: item.name, description: item.description, category: item.category?.name || "Other", price: item.priceKobo / 100, image: item.imageUrl, available: item.isAvailable })),
     orders: restaurant.orders.map(order => ({ id: order.id, orderNumber: order.orderNumber, status: order.status, total: order.totalKobo / 100, createdAt: order.createdAt, customer: order.customer.fullName, phone: order.customer.phone, items: order.items.map(item => ({ name: item.itemName, quantity: item.quantity })) }))
   });
 }
@@ -35,8 +35,8 @@ export async function POST(request: NextRequest) {
     if (!restaurant) return NextResponse.json({ error: "Your restaurant must be approved before you can manage its menu." }, { status: 403 });
     const slug = categoryName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "other";
     const category = await prisma.foodCategory.upsert({ where: { slug }, update: { name: categoryName }, create: { name: categoryName, slug } });
-    const item = await prisma.menuItem.create({ data: { restaurantId: restaurant.id, categoryId: category.id, name, description: description || null, priceKobo: Math.round(price * 100) }, include: { category: true } });
-    return NextResponse.json({ item: { id: item.id, name: item.name, description: item.description, category: item.category?.name || "Other", price: item.priceKobo / 100, available: item.isAvailable } }, { status: 201 });
+    const item = await prisma.menuItem.create({ data: { restaurantId: restaurant.id, categoryId: category.id, name, description: description || null, imageUrl: imageUrl || null, priceKobo: Math.round(price * 100) }, include: { category: true } });
+    return NextResponse.json({ item: { id: item.id, name: item.name, description: item.description, category: item.category?.name || "Other", price: item.priceKobo / 100, image: item.imageUrl, available: item.isAvailable } }, { status: 201 });
   } catch (error) {
     console.error("Restaurant menu create failed", error);
     return NextResponse.json({ error: "Unable to save this menu item." }, { status: 500 });
