@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
       });
       const restaurant = await tx.restaurant.create({
         data: { ownerId: owner.id, cityId: city.id, name: restaurantName, slug, address, description: description || null, status: "PENDING" },
-        select: { id: true, name: true, status: true }
+        select: { id: true, ownerId: true, name: true, status: true }
       });
       return restaurant;
     });
