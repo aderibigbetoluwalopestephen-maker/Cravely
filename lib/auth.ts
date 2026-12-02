@@ -3,9 +3,9 @@ import { cookies } from "next/headers";
 
 export type AppRole = "ADMIN" | "CUSTOMER" | "RESTAURANT" | "RIDER";
 export const SESSION_COOKIE = "cravely_session";
-const SESSION_SECRET = process.env.DEMO_SESSION_SECRET || "cravely-demo-only-change-before-launch";
+const SESSION_SECRET = process.env.AUTH_SECRET || process.env.DEMO_SESSION_SECRET || process.env.DATABASE_URL || "cravely-local-development-secret";
 
-export type Session = { username: string; role: AppRole; expiresAt: number; name?: string; email?: string };
+export type Session = { userId: string; username: string; role: AppRole; expiresAt: number; name?: string; email?: string };
 
 function signature(value: string) {
   return createHmac("sha256", SESSION_SECRET).update(value).digest("base64url");
@@ -26,7 +26,7 @@ export function verifySessionToken(token?: string): Session | null {
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   try {
     const session = JSON.parse(Buffer.from(payload, "base64url").toString()) as Session;
-    if (!session.username || !session.role || session.expiresAt < Date.now()) return null;
+    if (!session.userId || !session.username || !session.role || session.expiresAt < Date.now()) return null;
     return session;
   } catch {
     return null;
