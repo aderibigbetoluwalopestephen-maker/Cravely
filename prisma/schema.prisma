@@ -41,7 +41,7 @@ model User {
   id           String      @id @default(cuid())
   fullName     String
   email        String      @unique
-  username     String      @unique
+  username     String?     @unique
   phone        String?     @unique
   passwordHash String
   role         UserRole    @default(CUSTOMER)
