@@ -43,6 +43,9 @@ export default function PortalDashboard({ role, username }: Props) {
   const [riderError, setRiderError] = useState("");
   const [riderLoading, setRiderLoading] = useState(false);
   const [riderBusy, setRiderBusy] = useState(false);
+  const [profileForm, setProfileForm] = useState({ fullName: "", username: "", phone: "" });
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileError, setProfileError] = useState("");
 
   useEffect(() => {
     const refreshCart = () => setCartLines(readCart());
@@ -66,7 +69,7 @@ export default function PortalDashboard({ role, username }: Props) {
     let active = true;
     const refresh = () => fetch("/api/customer/workspace", { cache: "no-store" })
       .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "Could not load your account."); return data; })
-      .then(data => { if (active) { setCustomerWorkspace(data); setCustomerWorkspaceError(""); } })
+      .then(data => { if (active) { setCustomerWorkspace(data); setProfileForm({ fullName: data.profile.fullName || "", username: data.profile.username || "", phone: data.profile.phone || "" }); setCustomerWorkspaceError(""); } })
       .catch(error => { if (active) setCustomerWorkspaceError(error instanceof Error ? error.message : "Could not load your account."); })
       .finally(() => { if (active) setCustomerWorkspaceLoading(false); });
     setCustomerWorkspaceLoading(true);
@@ -131,6 +134,18 @@ export default function PortalDashboard({ role, username }: Props) {
     setNotice(meal.name + " added to your cart.");
   }
 
+  async function saveCustomerProfile(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setProfileSaving(true); setProfileError(""); setNotice("");
+    try {
+      const response = await fetch("/api/customer/profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(profileForm) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not update your profile.");
+      setCustomerWorkspace(current => current ? { ...current, profile: { ...current.profile, ...result.profile } } : current);
+      setNotice("Your profile has been updated.");
+    } catch (error) { setProfileError(error instanceof Error ? error.message : "Could not update your profile."); }
+    finally { setProfileSaving(false); }
+  }
+
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
     window.location.href = "/login";
@@ -177,7 +192,7 @@ export default function PortalDashboard({ role, username }: Props) {
           {customerWorkspaceError && <div className="form-error" role="alert">{customerWorkspaceError}</div>}
           {customerWorkspace && activeTab === "My orders" && <><div className="portal-section-title"><h2>Your order history</h2><span>{customerWorkspace.orders.length} orders</span></div>{customerWorkspace.orders.length ? <div className="order-list">{customerWorkspace.orders.map(order => <article className="order-row" key={order.id}><div><strong>{order.number} · {order.restaurant}</strong><span>{order.items.map(item => item.quantity + " × " + item.name).join(", ")}</span><small>{new Date(order.createdAt).toLocaleString("en-NG")} · Payment: {order.payment.replaceAll("_"," ")}</small>{order.rider && <small>Rider: {order.rider.name}{order.rider.phone ? " · " + order.rider.phone : ""}</small>}</div><span className="order-status">{order.status.replaceAll("_"," ")}</span><strong>₦{order.totalNaira.toLocaleString("en-NG")}</strong></article>)}</div> : <div className="portal-placeholder"><h2>No orders yet</h2><p>Orders you place with Cravely restaurants will appear here.</p><button className="btn" onClick={() => setActiveTab("Discover food")}>Discover restaurants</button></div>}</>}
           {customerWorkspace && activeTab === "Saved addresses" && <><div className="portal-section-title"><h2>Your saved delivery addresses</h2><span>{customerWorkspace.addresses.length} saved</span></div>{customerWorkspace.addresses.length ? <div className="order-list">{customerWorkspace.addresses.map(address => <article className="order-row" key={address.id}><div><strong>{address.label || address.recipient}</strong><span>{address.addressLine}, {address.area}, {address.cityName}, {address.state}</span><small>{address.phone}</small></div></article>)}</div> : <div className="portal-placeholder"><h2>No saved addresses</h2><p>Your delivery addresses will appear here after you save them during checkout.</p></div>}</>}
-          {customerWorkspace && activeTab === "Account" && <div className="portal-placeholder"><div className="placeholder-icon">♙</div><h2>{customerWorkspace.profile.fullName}</h2><p>{customerWorkspace.profile.email}</p><p>Username: {customerWorkspace.profile.username || username}</p><p>Phone: {customerWorkspace.profile.phone || "No phone number added"}</p><p>Customer since {new Date(customerWorkspace.profile.createdAt).toLocaleDateString("en-NG",{month:"long",year:"numeric"})}</p></div>}
+          {customerWorkspace && activeTab === "Account" && <div className="customer-account-layout"><section className="customer-profile-card"><div className="customer-profile-heading"><div className="customer-profile-avatar">{(customerWorkspace.profile.fullName || username).slice(0,1).toUpperCase()}</div><div><span className="section-kicker">CUSTOMER PROFILE</span><h2>{customerWorkspace.profile.fullName}</h2><p>Member since {new Date(customerWorkspace.profile.createdAt).toLocaleDateString("en-NG",{month:"long",year:"numeric"})}</p></div></div><form className="customer-profile-form" onSubmit={saveCustomerProfile}><label>Full name<input required minLength={2} value={profileForm.fullName} onChange={e=>setProfileForm(v=>({...v,fullName:e.target.value}))}/></label><label>Username<input required minLength={3} maxLength={20} pattern="[a-zA-Z0-9_]+" value={profileForm.username} onChange={e=>setProfileForm(v=>({...v,username:e.target.value}))}/><small>3–20 letters, numbers or underscores.</small></label><label>Email address<input value={customerWorkspace.profile.email} readOnly/><small>Email changes will be added in a later account-security step.</small></label><label>Phone number<input type="tel" value={profileForm.phone} onChange={e=>setProfileForm(v=>({...v,phone:e.target.value}))} placeholder="e.g. 08012345678"/></label>{profileError && <div className="form-error" role="alert">{profileError}</div>}<button className="btn" type="submit" disabled={profileSaving}>{profileSaving ? "Saving changes…" : "Save profile changes"}</button></form></section><aside className="customer-account-side"><div className="portal-placeholder compact"><div className="placeholder-icon">✉</div><h3>Account email</h3><p>{customerWorkspace.profile.email}</p></div><div className="portal-placeholder compact"><div className="placeholder-icon">♙</div><h3>Account details</h3><p>Your Cravely customer account was created on {new Date(customerWorkspace.profile.createdAt).toLocaleDateString("en-NG")}.</p></div></aside></div>}
         </>}
         {role === "ADMIN" && <>
           <div className="stats-grid">{[["Total orders","0","↗"],["Registered customers","1 demo","♙"],["Partner restaurants","0","⌂"],["Platform revenue","₦0","₦"]].map(([label,value,icon])=><div className="stat-card" key={label}><span>{label}</span><strong>{value}</strong><small>{icon} Live figures activate with database connection</small></div>)}</div>
