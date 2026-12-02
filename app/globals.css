@@ -384,3 +384,8 @@ body{background:#fffdfb}
 .popular-meal-bottom button:hover{background:#6542c8;color:#fff}
 @media(max-width:850px){.popular-meals-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.popular-meals-section{padding:35px 0}.popular-meals-grid{grid-template-columns:1fr 1fr;gap:10px}.popular-meal-image{height:125px}.popular-meal-info{padding:11px}.popular-meal-info h3{font-size:11px;min-height:31px;margin:5px 0 10px}.popular-meal-info>small{font-size:8px}.popular-meal-bottom strong{font-size:11px}.popular-meal-bottom button{padding:8px 9px;font-size:9px}}
+
+
+/* Keep in-page navigation targets clear of the sticky header. */
+#restaurants, #how-it-works, #partner { scroll-margin-top: 100px; }
+@media (max-width: 560px) { #restaurants, #how-it-works, #partner { scroll-margin-top: 82px; } }
