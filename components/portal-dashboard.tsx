@@ -26,7 +26,7 @@ export default function PortalDashboard({ role, username }: Props) {
   const [activeTab, setActiveTab] = useState(details.links[0]);
   const [orderStates, setOrderStates] = useState(["New", "Preparing", "Ready for pickup"]);
   const [notice, setNotice] = useState("");
-  const [restaurantMenu, setRestaurantMenu] = useState([
+  const [restaurantMenu, setRestaurantMenu] = useState<Array<{ id: string; name: string; category: string; price: number; available: boolean }>>([
     { id: "rm-1", name: "Smoky party jollof", category: "Rice", price: 4500, available: true },
     { id: "rm-2", name: "Grilled chicken", category: "Grills", price: 6500, available: true },
     { id: "rm-3", name: "Plantain side", category: "Sides", price: 1500, available: false }
@@ -78,7 +78,7 @@ export default function PortalDashboard({ role, username }: Props) {
         {role === "ADMIN" && <>
           <div className="stats-grid">{[["Total orders","0","↗"],["Registered customers","1 demo","♙"],["Partner restaurants","0","⌂"],["Platform revenue","₦0","₦"]].map(([label,value,icon])=><div className="stat-card" key={label}><span>{label}</span><strong>{value}</strong><small>{icon} Live figures activate with database connection</small></div>)}</div>
           <div className="portal-section-title"><h2>Portal previews</h2><span>Switch between the demo workspaces</span></div>
-          <div className="portal-shortcuts"><a href="/customer">Customer portal ↗</a><a href="/restaurant">Restaurant portal ↗</a><a href="/rider">Rider portal ↗</a></div>
+          <div className="portal-shortcuts"><Link href="/customer">Customer portal ↗</Link><Link href="/restaurant">Restaurant portal ↗</Link><Link href="/rider">Rider portal ↗</Link></div>
           <div className="portal-section-title"><h2>Platform management</h2><span>Administration modules</span></div>
           <div className="module-grid">{["Customer accounts","Restaurant approvals","Rider verification","Order management","Payment records","Delivery zones","Commission settings","Platform reports"].map((item,i)=><button className="module-card" key={item} onClick={()=>setActiveTab(item)}><span>{["♙","⌂","🚴","▤","₦","⌖","％","▥"][i]}</span><strong>{item}</strong><small>Open management module →</small></button>)}</div>
           <div className="portal-placeholder compact"><h2>{activeTab === "Overview" ? "System activity" : activeTab}</h2><p>{activeTab === "Overview" ? "No live transactions yet. Connect your database to begin managing real customers, restaurants, riders and orders." : "This management workspace is ready for its database-backed implementation."}</p></div>
@@ -105,7 +105,7 @@ export default function PortalDashboard({ role, username }: Props) {
               <button className="btn" type="submit">+ Add menu item</button>
               {menuError && <span className="form-error">{menuError}</span>}
             </form>
-            <div className="restaurant-menu-list">{restaurantMenu.map((meal:any)=><div className="restaurant-menu-row" key={meal.id}><div><strong>{meal.name}</strong><span>{meal.category} · ₦{Number(meal.price).toLocaleString("en-NG")}</span></div><span className={meal.available?"availability-on":"availability-off"}>{meal.available?"Available":"Unavailable"}</span><button className="small-link" onClick={()=>{const updated=restaurantMenu.map((m:any)=>m.id===meal.id?{...m,available:!m.available}:m);setRestaurantMenu(updated);localStorage.setItem("cravely-restaurant-menu",JSON.stringify(updated));}}>Toggle</button><button className="small-link danger-link" onClick={()=>{const updated=restaurantMenu.filter((m:any)=>m.id!==meal.id);setRestaurantMenu(updated);localStorage.setItem("cravely-restaurant-menu",JSON.stringify(updated));}}>Remove</button></div>)}</div>
+            <div className="restaurant-menu-list">{restaurantMenu.map((meal)=><div className="restaurant-menu-row" key={meal.id}><div><strong>{meal.name}</strong><span>{meal.category} · ₦{Number(meal.price).toLocaleString("en-NG")}</span></div><span className={meal.available?"availability-on":"availability-off"}>{meal.available?"Available":"Unavailable"}</span><button className="small-link" onClick={()=>{const updated=restaurantMenu.map((m)=>m.id===meal.id?{...m,available:!m.available}:m);setRestaurantMenu(updated);localStorage.setItem("cravely-restaurant-menu",JSON.stringify(updated));}}>Toggle</button><button className="small-link danger-link" onClick={()=>{const updated=restaurantMenu.filter((m)=>m.id!==meal.id);setRestaurantMenu(updated);localStorage.setItem("cravely-restaurant-menu",JSON.stringify(updated));}}>Remove</button></div>)}</div>
           </>}
           {activeTab === "Availability" && <div className="portal-placeholder"><div className="placeholder-icon">◷</div><h2>Restaurant availability</h2><p>Control whether customers can place orders from your restaurant.</p><button className={restaurantOpen?"btn btn-outline":"btn"} onClick={()=>{setRestaurantOpen(v=>!v);setNotice("Restaurant availability updated for this demo.");}}>{restaurantOpen?"Pause incoming orders":"Resume incoming orders"}</button></div>}
           {activeTab === "Sales" && <>
@@ -118,7 +118,7 @@ export default function PortalDashboard({ role, username }: Props) {
           <div className="stats-grid">{[["Available jobs","2"],["Active delivery","0"],["Completed today","0"],["Today's earnings","₦0"]].map(([a,b])=><div className="stat-card" key={a}><span>{a}</span><strong>{b}</strong><small>Demo workspace</small></div>)}</div>
           <div className="portal-section-title"><h2>Delivery opportunities</h2><span>Sample delivery queue</span></div>
           <div className="delivery-card"><div><span className="section-kicker">DELIVERY · CRV-2041</span><h3>Rice Republic</h3><p>Pickup: Bodija, Ibadan</p><p>Drop-off: UI / Agbowo area</p></div><button className="btn" onClick={()=>setNotice("Delivery accepted in this demo. Rider assignment will be saved when the database is connected.")}>Accept delivery</button></div>
-          <div className="delivery-card"><div><span className="section-kicker">DELIVERY · CRV-2042</span><h3>Mama's Kitchen</h3><p>Pickup: Challenge, Ibadan</p><p>Drop-off: Ring Road area</p></div><button className="btn btn-outline" onClick={()=>setNotice("Delivery details opened in demo mode.")}>View details</button></div>
+          <div className="delivery-card"><div><span className="section-kicker">DELIVERY · CRV-2042</span><h3>Mama&apos;s Kitchen</h3><p>Pickup: Challenge, Ibadan</p><p>Drop-off: Ring Road area</p></div><button className="btn btn-outline" onClick={()=>setNotice("Delivery details opened in demo mode.")}>View details</button></div>
         </>}
       </div>
     </main>
