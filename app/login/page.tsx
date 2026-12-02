@@ -6,6 +6,7 @@ import Link from "next/link";
 export default function LoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -17,42 +18,64 @@ export default function LoginPage() {
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password })
+        body: JSON.stringify({ username: username.trim(), password })
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Login failed.");
       window.location.href = result.redirectTo;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
   }
 
-  return <main className="auth-shell">
-    <section className="auth-story">
-      <Link href="/" className="brand"><span className="brand-mark">c</span>cravely<span style={{color:"var(--orange)"}}>.</span></Link>
-      <div className="auth-story-copy">
-        <div className="eyebrow">A better way to satisfy a craving</div>
-        <h1>Good food.<br/><span>Good mood.</span><br/>On your time.</h1>
-        <p>Discover local favourites and get the flavours you love delivered across Ibadan.</p>
-      </div>
-      <div className="auth-story-foot">Starting in Ibadan, Nigeria · More cities coming soon</div>
-    </section>
-    <section className="auth-panel">
-      <div className="auth-card">
-        <div className="section-kicker">Welcome to Cravely</div>
-        <h2>Sign in to continue</h2>
-        <p className="auth-muted">Enter your account details below.</p>
-        <form onSubmit={handleSubmit} className="auth-form">
-          <label>Username or email<input autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)} placeholder="Enter your username" required /></label>
-          <label>Password<input autoComplete="current-password" type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password" required /></label>
-          {error && <div className="form-error" role="alert">{error}</div>}
-          <button className="btn auth-submit" disabled={loading}>{loading ? "Signing in..." : "Sign in →"}</button>
-        </form>
+  return (
+    <main className="cravely-auth-page">
+      <section className="auth-visual">
+        <div className="auth-visual-overlay" />
+        <div className="auth-visual-top">
+          <Link href="/" className="auth-brand"><span className="auth-brand-mark">c</span>cravely<span>.</span></Link>
+          <span className="auth-city"><i /> SERVING IBADAN</span>
+        </div>
+        <div className="auth-visual-copy">
+          <div className="auth-overline"><span>✳</span> YOUR NEXT FAVOURITE MEAL IS A TAP AWAY</div>
+          <h1>Big cravings.<br /><em>Zero</em> stress.</h1>
+          <p>From local favourites to the meals you can’t stop thinking about. Get the good stuff delivered to your door.</p>
+          <div className="auth-feature-pills">
+            <span>✦ Local food spots</span><span>⌁ Easy ordering</span><span>↗ Doorstep delivery</span>
+          </div>
+        </div>
+        <div className="auth-visual-bottom">
+          <div className="auth-food-note"><span className="auth-food-note-icon">♨</span><div><strong>Something delicious is waiting.</strong><small>Discover the taste of Ibadan.</small></div></div>
+          <span className="auth-visual-caption">GOOD FOOD FINDS YOU HERE.</span>
+        </div>
+      </section>
 
-        <p className="account-switch">New to Cravely? <Link href="/register">Create an account</Link></p><p className="account-switch">Own a restaurant? <Link href="/partner/register">Become a partner</Link></p><Link href="/" className="back-link">← Back to Cravely home</Link>
-      </div>
-    </section>
-  </main>;
+      <section className="auth-form-side">
+        <div className="auth-mobile-brand"><Link href="/" className="auth-brand"><span className="auth-brand-mark">c</span>cravely<span>.</span></Link><span className="auth-city"><i /> IBADAN</span></div>
+        <div className="auth-form-wrap">
+          <Link href="/" className="auth-back-link">← <span>Back to Cravely</span></Link>
+          <div className="auth-welcome-icon">✳</div>
+          <div className="auth-form-kicker">WELCOME BACK</div>
+          <h2>Good to have<br />you <span>back.</span></h2>
+          <p className="auth-form-intro">Sign in and let’s get your cravings sorted.</p>
+
+          <form onSubmit={handleSubmit} className="cravely-login-form">
+            <label htmlFor="login-identity">Email or username</label>
+            <div className="auth-input-wrap"><span className="auth-input-icon">◎</span><input id="login-identity" autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} placeholder="Enter your email or username" required /></div>
+            <div className="auth-password-heading"><label htmlFor="login-password">Password</label></div>
+            <div className="auth-input-wrap"><span className="auth-input-icon">⌑</span><input id="login-password" autoComplete="current-password" type={showPassword ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} placeholder="Enter your password" required /><button type="button" className="auth-show-password" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? "HIDE" : "SHOW"}</button></div>
+            {error && <div className="auth-error" role="alert"><span>!</span>{error}</div>}
+            <button className="cravely-auth-submit" disabled={loading}>{loading ? <><span className="auth-spinner" /> Signing you in...</> : <>Sign in to Cravely <span>→</span></>}</button>
+          </form>
+
+          <div className="auth-divider"><span>NEW AROUND HERE?</span></div>
+          <Link href="/register" className="auth-create-account">Create your Cravely account <span>↗</span></Link>
+          <p className="auth-partner-link">Restaurant owner? <Link href="/partner/register">Join Cravely as a partner</Link></p>
+        </div>
+        <div className="auth-legal"><span>© {new Date().getFullYear()} Cravely</span><span>Made for food lovers in Ibadan, Nigeria <b>♥</b></span></div>
+      </section>
+    </main>
+  );
 }
