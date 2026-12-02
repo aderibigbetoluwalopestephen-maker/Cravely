@@ -5,7 +5,7 @@ import Link from "next/link";
 
 type MenuItem = { id: string; name: string; description: string | null; category: string; price: number; available: boolean };
 type Order = { id: string; orderNumber: string; status: string; total: number; createdAt: string; customer: string; phone: string | null; items: { name: string; quantity: number }[] };
-type Workspace = { restaurant: { id: string; name: string; address: string; status: string; isOpen: boolean }; menu: MenuItem[]; orders: Order[] };
+type Workspace = { restaurant: { id: string; name: string; address: string; image: string | null; description: string | null; status: string; isOpen: boolean }; menu: MenuItem[]; orders: Order[] };
 type Tab = "Overview" | "Orders" | "Menu" | "Availability" | "Sales";
 
 const money = (value: number) => "₦" + value.toLocaleString("en-NG", { maximumFractionDigits: 2 });
@@ -70,7 +70,7 @@ export default function RestaurantWorkspace({ username }: { username: string }) 
     <main className="portal-main">
       <header className="portal-topbar"><div><span className="portal-city">⌖ &nbsp;Ibadan, Nigeria</span><span className="demo-badge" style={{background:"#e8f7ed",color:"#176b39"}}>LIVE DATA</span></div><div className="portal-top-right">{data?.restaurant.name || "Restaurant workspace"}</div></header>
       <div className="portal-content">
-        <div className="portal-heading"><div><div className="section-kicker">RESTAURANT MANAGEMENT</div><h1>{tab === "Overview" ? data?.restaurant.name || "Restaurant workspace" : tab}</h1><p>{data?.restaurant.address || "Manage your restaurant on Cravely."}</p></div><button className="btn btn-outline" onClick={() => void load()} disabled={loading}>↻ Refresh</button></div>
+        <div className="portal-heading"><div style={{display:"flex",alignItems:"center",gap:14}}>{data?.restaurant.image && <img src={data.restaurant.image} alt={data.restaurant.name} style={{width:68,height:68,objectFit:"cover",borderRadius:12}}/>}<div><div className="section-kicker">RESTAURANT MANAGEMENT</div><h1>{tab === "Overview" ? data?.restaurant.name || "Restaurant workspace" : tab}</h1><p>{data?.restaurant.address || "Manage your restaurant on Cravely."}</p></div></div><button className="btn btn-outline" onClick={() => void load()} disabled={loading}>↻ Refresh</button></div>
         {notice && <div className="success-note">{notice}</div>}
         {error && <div className="form-error" role="alert">{error}</div>}
         {loading && !data ? <div className="portal-placeholder"><h2>Loading your restaurant data…</h2><p>Connecting to the Cravely database.</p></div> : null}
