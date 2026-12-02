@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import PortalDashboard from "@/components/portal-dashboard";
+import RestaurantWorkspace from "@/components/restaurant-workspace";
 
 export const dynamic = "force-dynamic";
 
@@ -14,5 +14,5 @@ export default async function RestaurantPage() {
     if (!restaurant) redirect("/partner/register");
     if (restaurant.status !== "ACTIVE") redirect("/partner/pending");
   }
-  return <PortalDashboard role="RESTAURANT" username={session.username} />;
+  return <RestaurantWorkspace username={session.username} />;
 }
