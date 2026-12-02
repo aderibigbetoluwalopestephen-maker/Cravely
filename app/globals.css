@@ -600,3 +600,30 @@ body{background:#fffdfb}
 .tracking-cancel-note{background:#fff2f2;color:#ad4a4a}
 .tracking-card-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:13px;margin-top:13px;border-top:1px solid #f0ecf3;color:#8b8391;font-size:10px}
 @media(max-width:600px){.customer-tracking-card{padding:16px}.tracking-progress{grid-template-columns:1fr;gap:0;padding:18px 0 8px}.tracking-step{display:grid;grid-template-columns:27px 1fr;gap:10px;min-height:51px}.tracking-step:before{left:12px;right:auto;top:25px;bottom:-1px;width:2px;height:auto}.tracking-step>div{padding:2px 0 12px}.tracking-step strong{font-size:10px}.tracking-step small{font-size:9px}.tracking-step-dot{grid-column:1;grid-row:1}.tracking-order-summary{align-items:flex-start}.tracking-card-head h3{font-size:15px}}
+
+
+/* Admin rider management */
+.rider-create-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;padding:22px;margin:18px 0 22px;border:1px solid #eee8f2;border-radius:18px;background:#fff}
+.rider-create-form .address-form-heading,.rider-create-form>button,.rider-create-form>.form-error{grid-column:1/-1}
+.rider-create-form .address-form-heading h3{margin:0 0 5px;font-size:17px}
+.rider-create-form .address-form-heading p{margin:0;color:#8d8592;font-size:12px}
+.rider-create-form label{display:grid;gap:7px;color:#625b69;font-size:11px;font-weight:700}
+.rider-create-form input,.rider-create-form select{width:100%;min-width:0;padding:12px;border:1px solid #e8e2ec;border-radius:10px;background:#fff;color:#302a37;font:inherit;font-weight:400}
+.rider-management-list{display:grid;gap:12px}
+.rider-management-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:17px;border:1px solid #eee8f2;border-radius:16px;background:#fff}
+.rider-management-main{display:flex;align-items:center;gap:12px;min-width:0}
+.rider-avatar{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;background:#f2edf9;color:#7156a6;font-size:17px;font-weight:800}
+.rider-management-main>div:last-child{display:grid;gap:4px;min-width:0}
+.rider-management-main strong{color:#302a37;font-size:13px}
+.rider-management-main span{overflow-wrap:anywhere;color:#716a78;font-size:10px}
+.rider-management-main small{color:#9b939f;font-size:9px}
+.rider-status-pills{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px}
+.rider-pill{padding:6px 9px;border-radius:30px;font-size:9px;font-weight:800}
+.rider-pill.approved{background:#e9f8ef;color:#287a4a}
+.rider-pill.pending{background:#fff5df;color:#9a6a14}
+.rider-pill.suspended{background:#fff0f0;color:#b34c4c}
+.rider-pill.neutral{background:#f2f0f4;color:#77707e}
+.rider-management-actions{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:11px;border-top:1px solid #f1edf3}
+.rider-management-actions .btn{padding:9px 14px;font-size:10px}
+.rider-management-actions button:disabled{opacity:.55}
+@media(max-width:600px){.rider-create-form{grid-template-columns:1fr;padding:16px}.rider-management-card{grid-template-columns:1fr;gap:10px}.rider-status-pills{justify-content:flex-start}.rider-management-actions{grid-column:1}}
