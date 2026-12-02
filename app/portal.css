@@ -132,3 +132,28 @@
 .menu-heading-actions{display:flex;align-items:center;gap:16px}.menu-favourites-link{font-size:10px;color:#6542c8;font-weight:800}.menu-item-tags{display:flex;align-items:center;gap:6px}.favourite-button{border:0;background:#f7f4fb;color:#a49aab;width:25px;height:25px;border-radius:50%;font-size:10px}.favourite-button.saved{background:#fce9ef;color:#d84c76}
 .checkout-form select{width:100%;border:1px solid #e8e1d9;border-radius:10px;background:#fff;padding:13px;color:#292331;font:inherit;font-size:12px}
 @media(max-width:760px){.account-layout{grid-template-columns:1fr;gap:17px;padding-top:22px}.account-side{position:static;padding:17px}.account-avatar{width:45px;height:45px;margin:12px 0 8px}.account-side nav{display:flex;overflow-x:auto}.account-side nav button{white-space:nowrap}.account-main{padding:22px 17px}.account-main h1{font-size:28px}.account-quick-links{grid-template-columns:1fr}.account-address-form{flex-direction:column}.account-stat-grid{gap:7px}.account-stat-grid article{padding:12px}.account-stat-grid strong{font-size:21px}.account-stat-grid span{font-size:9px}.menu-heading-actions{flex-wrap:wrap}}
+
+
+/* Phase 3: restaurant partner operations */
+.text-action,.small-link{border:0;background:none;color:#6542c8;font-size:10px;font-weight:800;cursor:pointer}
+.small-link{white-space:nowrap}
+.danger-link{color:#b84b4b}
+.restaurant-live-card{margin-bottom:18px}
+.restaurant-live-card .btn-outline{background:#fff;border:1px solid #e7dfea;color:#6542c8}
+.portal-hint{font-size:10px;color:#8b8179;margin:13px 2px}
+.restaurant-menu-form{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end;background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px;margin-bottom:17px}
+.restaurant-menu-form label{display:grid;gap:7px;font-size:10px;font-weight:750;color:#62596b}
+.restaurant-menu-form input,.restaurant-menu-form select{width:100%;min-width:0;border:1px solid #e8e1d9;border-radius:8px;background:#fff;padding:11px;font:inherit;font-size:11px;color:#302a35}
+.restaurant-menu-form .btn{white-space:nowrap;padding:12px}
+.restaurant-menu-list{background:#fff;border:1px solid var(--line);border-radius:13px;padding:0 16px}
+.restaurant-menu-row{display:flex;align-items:center;gap:16px;padding:15px 0;border-bottom:1px solid var(--line)}
+.restaurant-menu-row:last-child{border-bottom:0}
+.restaurant-menu-row>div{flex:1;min-width:0}
+.restaurant-menu-row strong,.restaurant-menu-row span{display:block}
+.restaurant-menu-row strong{font-size:11px}
+.restaurant-menu-row>div span{font-size:10px;color:#8b8179;margin-top:5px}
+.availability-on,.availability-off{font-size:9px!important;font-weight:800;border-radius:20px;padding:6px 9px}
+.availability-on{background:#eaf7ed;color:#347a49}
+.availability-off{background:#f3eeee;color:#9b5c5c}
+@media(max-width:900px){.restaurant-menu-form{grid-template-columns:1fr 1fr}.restaurant-menu-form label:first-child{grid-column:1/-1}}
+@media(max-width:560px){.restaurant-menu-form{grid-template-columns:1fr}.restaurant-menu-form label:first-child{grid-column:auto}.restaurant-menu-row{gap:8px;flex-wrap:wrap}.restaurant-menu-row>div{flex-basis:100%}.restaurant-menu-row .availability-on,.restaurant-menu-row .availability-off{margin-right:auto}}
