@@ -33,7 +33,7 @@ export async function GET() {
 
     return NextResponse.json({
       stats: { users, customers, restaurants, pendingRestaurants, riders, orders, payments, revenueNaira: (revenue._sum.amountKobo || 0) / 100 },
-      restaurants: restaurantRows.map(r => ({ id: r.id, name: r.name, address: r.address, status: r.status, isOpen: r.isOpen, owner: r.owner.fullName, email: r.owner.email, phone: r.owner.phone, orders: r._count.orders, menuItems: r._count.menuItems, createdAt: r.createdAt })),
+      restaurants: restaurantRows.map(r => ({ id: r.id, name: r.name, address: r.address, image: r.imageUrl, status: r.status, isOpen: r.isOpen, owner: r.owner.fullName, email: r.owner.email, phone: r.owner.phone, orders: r._count.orders, menuItems: r._count.menuItems, createdAt: r.createdAt })),
       customers: customerRows.map(u => ({ ...u, orders: u._count.orders })),
       riders: riderRows.map(r => ({ id: r.id, userId: r.user.id, name: r.user.fullName, email: r.user.email, phone: r.user.phone, available: r.isAvailable, deliveries: r._count.deliveries, createdAt: r.user.createdAt })),
       orders: recentOrders.map(o => ({ id: o.id, number: o.orderNumber, status: o.status, totalNaira: o.totalKobo / 100, createdAt: o.createdAt, customer: o.customer.fullName, customerEmail: o.customer.email, restaurant: o.restaurant.name, payment: o.payment?.status || "NOT_STARTED", rider: o.delivery?.rider?.user.fullName || null })),
