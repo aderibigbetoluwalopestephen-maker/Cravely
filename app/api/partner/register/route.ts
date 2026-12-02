@@ -20,6 +20,8 @@ export async function POST(request: NextRequest) {
     const restaurantName = String(body.restaurantName || "").trim();
     const address = String(body.address || "").trim();
     const description = String(body.description || "").trim();
+    const imageUrl = String(body.imageUrl || "").trim();
+    if (imageUrl && (!/^https:\/\//i.test(imageUrl) || imageUrl.length > 2048)) return NextResponse.json({ error: "Restaurant image must be a valid HTTPS image URL." }, { status: 400 });
 
     if (ownerName.length < 2 || !/^\S+@\S+\.\S+$/.test(email) ||
       !/^[a-z0-9_]{3,20}$/.test(username) || password.length < 8 ||
@@ -53,7 +55,7 @@ export async function POST(request: NextRequest) {
         select: { id: true }
       });
       const restaurant = await tx.restaurant.create({
-        data: { ownerId: owner.id, cityId: city.id, name: restaurantName, slug, address, description: description || null, status: "PENDING" },
+        data: { ownerId: owner.id, cityId: city.id, name: restaurantName, slug, address, description: description || null, imageUrl: imageUrl || null, status: "PENDING" },
         select: { id: true, ownerId: true, name: true, status: true }
       });
       return restaurant;
