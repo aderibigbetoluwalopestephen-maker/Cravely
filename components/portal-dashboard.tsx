@@ -46,6 +46,11 @@ export default function PortalDashboard({ role, username }: Props) {
   const [profileForm, setProfileForm] = useState({ fullName: "", username: "", phone: "" });
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileError, setProfileError] = useState("");
+  const emptyAddress = { label: "Home", recipient: "", phone: "", addressLine: "", area: "", cityName: "Ibadan", state: "Oyo" };
+  const [addressForm, setAddressForm] = useState(emptyAddress);
+  const [editingAddressId, setEditingAddressId] = useState<string | null>(null);
+  const [addressSaving, setAddressSaving] = useState(false);
+  const [addressError, setAddressError] = useState("");
 
   useEffect(() => {
     const refreshCart = () => setCartLines(readCart());
@@ -146,6 +151,31 @@ export default function PortalDashboard({ role, username }: Props) {
     finally { setProfileSaving(false); }
   }
 
+  async function saveAddress(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setAddressSaving(true); setAddressError(""); setNotice("");
+    try {
+      const response = await fetch("/api/customer/addresses", { method: editingAddressId ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...addressForm, id: editingAddressId }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not save this address.");
+      setCustomerWorkspace(current => current ? { ...current, addresses: editingAddressId ? current.addresses.map(item => item.id === editingAddressId ? result.address : item) : [result.address, ...current.addresses] } : current);
+      setAddressForm(emptyAddress); setEditingAddressId(null); setNotice(editingAddressId ? "Delivery address updated." : "Delivery address saved.");
+    } catch (error) { setAddressError(error instanceof Error ? error.message : "Could not save this address."); }
+    finally { setAddressSaving(false); }
+  }
+
+  async function deleteAddress(id: string) {
+    if (!window.confirm("Delete this saved delivery address?")) return;
+    setAddressError(""); setNotice("");
+    try {
+      const response = await fetch("/api/customer/addresses", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not delete this address.");
+      setCustomerWorkspace(current => current ? { ...current, addresses: current.addresses.filter(item => item.id !== id) } : current);
+      if (editingAddressId === id) { setEditingAddressId(null); setAddressForm(emptyAddress); }
+      setNotice("Delivery address deleted.");
+    } catch (error) { setAddressError(error instanceof Error ? error.message : "Could not delete this address."); }
+  }
+
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
     window.location.href = "/login";
@@ -191,7 +221,7 @@ export default function PortalDashboard({ role, username }: Props) {
           {customerWorkspaceLoading && <div className="portal-placeholder"><h2>Loading your {activeTab.toLowerCase()}…</h2><p>Retrieving your saved information from Cravely.</p></div>}
           {customerWorkspaceError && <div className="form-error" role="alert">{customerWorkspaceError}</div>}
           {customerWorkspace && activeTab === "My orders" && <><div className="portal-section-title"><h2>Your order history</h2><span>{customerWorkspace.orders.length} orders</span></div>{customerWorkspace.orders.length ? <div className="order-list">{customerWorkspace.orders.map(order => <article className="order-row" key={order.id}><div><strong>{order.number} · {order.restaurant}</strong><span>{order.items.map(item => item.quantity + " × " + item.name).join(", ")}</span><small>{new Date(order.createdAt).toLocaleString("en-NG")} · Payment: {order.payment.replaceAll("_"," ")}</small>{order.rider && <small>Rider: {order.rider.name}{order.rider.phone ? " · " + order.rider.phone : ""}</small>}</div><span className="order-status">{order.status.replaceAll("_"," ")}</span><strong>₦{order.totalNaira.toLocaleString("en-NG")}</strong></article>)}</div> : <div className="portal-placeholder"><h2>No orders yet</h2><p>Orders you place with Cravely restaurants will appear here.</p><button className="btn" onClick={() => setActiveTab("Discover food")}>Discover restaurants</button></div>}</>}
-          {customerWorkspace && activeTab === "Saved addresses" && <><div className="portal-section-title"><h2>Your saved delivery addresses</h2><span>{customerWorkspace.addresses.length} saved</span></div>{customerWorkspace.addresses.length ? <div className="order-list">{customerWorkspace.addresses.map(address => <article className="order-row" key={address.id}><div><strong>{address.label || address.recipient}</strong><span>{address.addressLine}, {address.area}, {address.cityName}, {address.state}</span><small>{address.phone}</small></div></article>)}</div> : <div className="portal-placeholder"><h2>No saved addresses</h2><p>Your delivery addresses will appear here after you save them during checkout.</p></div>}</>}
+          {customerWorkspace && activeTab === "Saved addresses" && <><div className="portal-section-title"><h2>Your delivery addresses</h2><span>{customerWorkspace.addresses.length} saved</span></div><div className="customer-address-layout"><form className="customer-address-form" onSubmit={saveAddress}><div className="address-form-heading"><h3>{editingAddressId ? "Edit address" : "Add a delivery address"}</h3><p>Save places you regularly order from.</p></div><label>Address label<input required value={addressForm.label} onChange={e=>setAddressForm(v=>({...v,label:e.target.value}))} placeholder="Home, Work, Hostel"/></label><div className="address-form-two"><label>Recipient name<input required value={addressForm.recipient} onChange={e=>setAddressForm(v=>({...v,recipient:e.target.value}))}/></label><label>Phone number<input required type="tel" value={addressForm.phone} onChange={e=>setAddressForm(v=>({...v,phone:e.target.value}))} placeholder="08012345678"/></label></div><label>Street address / building<input required value={addressForm.addressLine} onChange={e=>setAddressForm(v=>({...v,addressLine:e.target.value}))} placeholder="House number, street, landmark"/></label><div className="address-form-two"><label>Area / neighbourhood<input required value={addressForm.area} onChange={e=>setAddressForm(v=>({...v,area:e.target.value}))} placeholder="e.g. Bodija"/></label><label>City<input required value={addressForm.cityName} onChange={e=>setAddressForm(v=>({...v,cityName:e.target.value}))}/></label></div><label>State<input required value={addressForm.state} onChange={e=>setAddressForm(v=>({...v,state:e.target.value}))}/></label>{addressError && <div className="form-error" role="alert">{addressError}</div>}<div className="address-form-actions"><button className="btn" type="submit" disabled={addressSaving}>{addressSaving ? "Saving…" : editingAddressId ? "Update address" : "Save address"}</button>{editingAddressId && <button type="button" className="btn btn-outline" onClick={()=>{setEditingAddressId(null);setAddressForm(emptyAddress);setAddressError("");}}>Cancel</button>}</div></form><section className="customer-saved-addresses"><h3>Saved places</h3>{customerWorkspace.addresses.length ? customerWorkspace.addresses.map(address=><article className="customer-address-card" key={address.id}><div className="customer-address-card-top"><span className="address-label-pill">{address.label || "Delivery address"}</span><div><button type="button" onClick={()=>{setEditingAddressId(address.id);setAddressForm({label:address.label || "",recipient:address.recipient,phone:address.phone,addressLine:address.addressLine,area:address.area,cityName:address.cityName,state:address.state});setAddressError("");}}>Edit</button><button type="button" className="address-delete" onClick={()=>void deleteAddress(address.id)}>Delete</button></div></div><strong>{address.recipient}</strong><p>{address.addressLine}, {address.area}, {address.cityName}, {address.state}</p><small>{address.phone}</small></article>) : <div className="address-empty-state"><span>⌖</span><strong>No saved places yet</strong><p>Add your home, office or hostel address for easier checkout.</p></div>}</section></div></>}
           {customerWorkspace && activeTab === "Account" && <div className="customer-account-layout"><section className="customer-profile-card"><div className="customer-profile-heading"><div className="customer-profile-avatar">{(customerWorkspace.profile.fullName || username).slice(0,1).toUpperCase()}</div><div><span className="section-kicker">CUSTOMER PROFILE</span><h2>{customerWorkspace.profile.fullName}</h2><p>Member since {new Date(customerWorkspace.profile.createdAt).toLocaleDateString("en-NG",{month:"long",year:"numeric"})}</p></div></div><form className="customer-profile-form" onSubmit={saveCustomerProfile}><label>Full name<input required minLength={2} value={profileForm.fullName} onChange={e=>setProfileForm(v=>({...v,fullName:e.target.value}))}/></label><label>Username<input required minLength={3} maxLength={20} pattern="[a-zA-Z0-9_]+" value={profileForm.username} onChange={e=>setProfileForm(v=>({...v,username:e.target.value}))}/><small>3–20 letters, numbers or underscores.</small></label><label>Email address<input value={customerWorkspace.profile.email} readOnly/><small>Email changes will be added in a later account-security step.</small></label><label>Phone number<input type="tel" value={profileForm.phone} onChange={e=>setProfileForm(v=>({...v,phone:e.target.value}))} placeholder="e.g. 08012345678"/></label>{profileError && <div className="form-error" role="alert">{profileError}</div>}<button className="btn" type="submit" disabled={profileSaving}>{profileSaving ? "Saving changes…" : "Save profile changes"}</button></form></section><aside className="customer-account-side"><div className="portal-placeholder compact"><div className="placeholder-icon">✉</div><h3>Account email</h3><p>{customerWorkspace.profile.email}</p></div><div className="portal-placeholder compact"><div className="placeholder-icon">♙</div><h3>Account details</h3><p>Your Cravely customer account was created on {new Date(customerWorkspace.profile.createdAt).toLocaleDateString("en-NG")}.</p></div></aside></div>}
         </>}
         {role === "ADMIN" && <>
