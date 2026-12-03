@@ -13,8 +13,21 @@ export async function GET(request: NextRequest) {
       const response = await fetch("https://api.paystack.co/transaction/verify/" + encodeURIComponent(reference), { headers: { Authorization: "Bearer " + secret }, cache: "no-store" });
       const result = await response.json();
       const valid = response.ok && result.status && result.data?.status === "success" && result.data?.reference === reference && Number(result.data?.amount) === payment.amountKobo;
-      if (!valid) { await prisma.payment.update({ where: { reference }, data: { status: "FAILED" } }); return NextResponse.redirect(new URL("/checkout?payment=failed", appUrl)); }
-      await prisma.$transaction([prisma.payment.update({ where: { reference }, data: { status: "SUCCESSFUL", paidAt: new Date() } }), prisma.order.update({ where: { id: payment.orderId }, data: { status: "PENDING" } })]);
+      if (!valid) {
+        const delivery = await prisma.delivery.findUnique({ where: { orderId: payment.orderId }, select: { riderId: true } });
+        await prisma.$transaction([
+          prisma.payment.update({ where: { reference }, data: { status: "FAILED" } }),
+          prisma.order.update({ where: { id: payment.orderId }, data: { status: "CANCELLED" } }),
+          prisma.delivery.update({ where: { orderId: payment.orderId }, data: { riderId: null, reservationExpiresAt: null } }),
+          ...(delivery?.riderId ? [prisma.rider.update({ where: { id: delivery.riderId }, data: { isAvailable: true } })] : [])
+        ]);
+        return NextResponse.redirect(new URL("/checkout?payment=failed", appUrl));
+      }
+      await prisma.$transaction([
+        prisma.payment.update({ where: { reference }, data: { status: "SUCCESSFUL", paidAt: new Date() } }),
+        prisma.order.update({ where: { id: payment.orderId }, data: { status: "PENDING" } }),
+        prisma.delivery.update({ where: { orderId: payment.orderId }, data: { reservationExpiresAt: null } })
+      ]);
     }
     return NextResponse.redirect(new URL("/checkout?payment=success&order=" + encodeURIComponent(payment.order.orderNumber), appUrl));
   } catch (error) { console.error("Paystack verification failed", error); return NextResponse.redirect(new URL("/checkout?payment=failed", appUrl)); }
