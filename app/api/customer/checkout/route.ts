@@ -16,6 +16,8 @@ export async function POST(request: NextRequest) {
     const addressLine = String(body.addressLine || "").trim();
     const area = String(body.area || "").trim();
     const notes = String(body.notes || "").trim().slice(0, 500);
+    const riderId = String(body.riderId || "").trim();
+    if (!riderId) return NextResponse.json({ error: "Choose an available delivery rider before continuing." }, { status: 400 });
     if (!lines.length || lines.length > 50) return NextResponse.json({ error: "Your cart is empty or contains too many items." }, { status: 400 });
     if (recipient.length < 2 || phone.length < 7 || addressLine.length < 5 || area.length < 2) return NextResponse.json({ error: "Enter your name, valid phone number, street address and area." }, { status: 400 });
     const quantities = new Map<string, number>();
@@ -32,11 +34,20 @@ export async function POST(request: NextRequest) {
     const address = await prisma.address.create({ data: { userId: user.id, recipient, phone, addressLine, area, cityName: "Ibadan", state: "Oyo", label: "Delivery" } });
     const orderNumber = "CRV-" + Date.now().toString(36).toUpperCase() + "-" + randomBytes(2).toString("hex").toUpperCase();
     const reference = "CRV-" + randomBytes(16).toString("hex");
-    const order = await prisma.order.create({ data: { orderNumber, customerId: user.id, restaurantId: restaurant.id, addressId: address.id, subtotalKobo, deliveryFeeKobo, totalKobo, notes: notes || null, items: { create: menuItems.map(item => ({ menuItemId: item.id, itemName: item.name, unitPriceKobo: item.priceKobo, quantity: quantities.get(item.id)! })) }, payment: { create: { reference, amountKobo: totalKobo, provider: "PAYSTACK", status: "PENDING" } } } });
+    const order = await prisma.$transaction(async tx => {
+      const reserved = await tx.rider.updateMany({ where: { id: riderId, isAvailable: true, isSuspended: false }, data: { isAvailable: false } });
+      if (reserved.count !== 1) throw new Error("That rider is no longer available. Please choose another rider.");
+      return tx.order.create({ data: { orderNumber, customerId: user.id, restaurantId: restaurant.id, addressId: address.id, subtotalKobo, deliveryFeeKobo, totalKobo, notes: notes || null, items: { create: menuItems.map(item => ({ menuItemId: item.id, itemName: item.name, unitPriceKobo: item.priceKobo, quantity: quantities.get(item.id)! })) }, delivery: { create: { riderId, reservationExpiresAt: new Date(Date.now() + 15 * 60 * 1000) } }, payment: { create: { reference, amountKobo: totalKobo, provider: "PAYSTACK", status: "PENDING" } } } });
+    });
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
     const response = await fetch("https://api.paystack.co/transaction/initialize", { method: "POST", headers: { Authorization: "Bearer " + secret, "Content-Type": "application/json" }, body: JSON.stringify({ email: user.email, amount: totalKobo, reference, callback_url: appUrl + "/api/payments/verify", metadata: { orderId: order.id, orderNumber, customerName: user.fullName, restaurant: restaurant.name } }), cache: "no-store" });
     const data = await response.json();
-    if (!response.ok || !data.status || !data.data?.authorization_url) { await prisma.payment.update({ where: { reference }, data: { status: "FAILED" } }); await prisma.order.update({ where: { id: order.id }, data: { status: "CANCELLED" } }); return NextResponse.json({ error: data.message || "Unable to start payment. Please try again." }, { status: 502 }); }
+    if (!response.ok || !data.status || !data.data?.authorization_url) { await prisma.$transaction([
+      prisma.payment.update({ where: { reference }, data: { status: "FAILED" } }),
+      prisma.order.update({ where: { id: order.id }, data: { status: "CANCELLED" } }),
+      prisma.delivery.update({ where: { orderId: order.id }, data: { riderId: null, reservationExpiresAt: null } }),
+      prisma.rider.update({ where: { id: riderId }, data: { isAvailable: true } })
+    ]); return NextResponse.json({ error: data.message || "Unable to start payment. Please try again." }, { status: 502 }); }
     return NextResponse.json({ authorizationUrl: data.data.authorization_url, orderNumber });
   } catch (error) { console.error("Checkout order creation failed", error); return NextResponse.json({ error: "We could not create your order. Please try again." }, { status: 500 }); }
 }
