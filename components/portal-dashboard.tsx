@@ -37,7 +37,7 @@ const meals = [
 ];
 
 const roleDetails: Record<Role, { title: string; subtitle: string; links: string[] }> = {
-  ADMIN: { title: "Platform overview", subtitle: "Your Cravely operations at a glance.", links: ["Overview", "Customers", "Restaurants", "Riders", "Orders", "Payments", "Reports", "Settings"] },
+  ADMIN: { title: "Platform overview", subtitle: "Manage Cravely operations, including rider verification and approvals.", links: ["Rider verification", "Overview", "Customers", "Restaurants", "Orders", "Payments", "Reports", "Settings"] },
   CUSTOMER: { title: "Your food corner", subtitle: "Find something delicious around Ibadan.", links: ["Discover food", "My orders", "Saved addresses", "Account"] },
   RESTAURANT: { title: "Restaurant workspace", subtitle: "Manage your menu and incoming orders.", links: ["Overview", "Orders", "Menu", "Availability", "Sales"] },
   RIDER: { title: "Rider workspace", subtitle: "Your deliveries and daily activity.", links: ["Available jobs", "My deliveries", "Earnings", "Profile"] }
@@ -139,7 +139,7 @@ export default function PortalDashboard({ role, username }: Props) {
     } catch (error) { setRiderError(error instanceof Error ? error.message : "Could not update delivery."); }
     finally { setRiderBusy(false); }
   }
-  const [activeTab, setActiveTab] = useState(details.links[0]);
+  const [activeTab, setActiveTab] = useState(role === "ADMIN" ? "Rider verification" : details.links[0]);
   const [orderStates, setOrderStates] = useState(["New", "Preparing", "Ready for pickup"]);
   const [notice, setNotice] = useState("");
   const [restaurantMenu, setRestaurantMenu] = useState<Array<{ id: string; name: string; category: string; price: number; available: boolean }>>([
