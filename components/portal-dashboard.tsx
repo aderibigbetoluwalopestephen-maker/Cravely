@@ -37,7 +37,7 @@ const meals = [
 ];
 
 const roleDetails: Record<Role, { title: string; subtitle: string; links: string[] }> = {
-  ADMIN: { title: "Platform overview", subtitle: "Manage Cravely operations, including rider verification and approvals.", links: ["Rider verification", "Overview", "Customers", "Restaurants", "Orders", "Payments", "Reports", "Settings"] },
+  ADMIN: { title: "Platform overview", subtitle: "Manage Cravely operations and delivery rider accounts.", links: ["Rider management", "Overview", "Customers", "Restaurants", "Orders", "Payments", "Reports", "Settings"] },
   CUSTOMER: { title: "Your food corner", subtitle: "Find something delicious around Ibadan.", links: ["Discover food", "My orders", "Saved addresses", "Account"] },
   RESTAURANT: { title: "Restaurant workspace", subtitle: "Manage your menu and incoming orders.", links: ["Overview", "Orders", "Menu", "Availability", "Sales"] },
   RIDER: { title: "Rider workspace", subtitle: "Your deliveries and daily activity.", links: ["Available jobs", "My deliveries", "Earnings", "Profile"] }
@@ -139,7 +139,7 @@ export default function PortalDashboard({ role, username }: Props) {
     } catch (error) { setRiderError(error instanceof Error ? error.message : "Could not update delivery."); }
     finally { setRiderBusy(false); }
   }
-  const [activeTab, setActiveTab] = useState(role === "ADMIN" ? "Rider verification" : details.links[0]);
+  const [activeTab, setActiveTab] = useState(role === "ADMIN" ? "Rider management" : details.links[0]);
   const [orderStates, setOrderStates] = useState(["New", "Preparing", "Ready for pickup"]);
   const [notice, setNotice] = useState("");
   const [restaurantMenu, setRestaurantMenu] = useState<Array<{ id: string; name: string; category: string; price: number; available: boolean }>>([
@@ -214,16 +214,16 @@ export default function PortalDashboard({ role, username }: Props) {
       setNewRider({ fullName: "", email: "", username: "", phone: "", vehicleType: "Motorcycle", password: "" });
       const refreshed = await fetch("/api/admin/riders", { cache: "no-store" }); const data = await refreshed.json();
       if (!refreshed.ok) throw new Error(data.error || "Rider created but list refresh failed.");
-      setManagedRiders(data.riders || []); setNotice("Rider account created. Approve the account after verifying their details.");
+      setManagedRiders(data.riders || []); setNotice("Rider account created successfully. The rider can now sign in.");
     } catch (error) { setRiderAdminError(error instanceof Error ? error.message : "Unable to register rider."); }
     finally { setRiderAdminBusy(false); }
   }
-  async function moderateRider(id: string, change: { approved?: boolean; suspended?: boolean }) {
+  async function moderateRider(id: string, change: { suspended: boolean }) {
     setRiderAdminBusy(true); setRiderAdminError(""); setNotice("");
     try {
       const response = await fetch("/api/admin/riders", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, ...change }) });
       const result = await response.json(); if (!response.ok) throw new Error(result.error || "Unable to update rider.");
-      setManagedRiders(current => current.map(r => r.id === id ? { ...r, approved: result.rider.approved, suspended: result.rider.suspended, available: result.rider.available } : r));
+      setManagedRiders(current => current.map(r => r.id === id ? { ...r, suspended: result.rider.suspended, available: result.rider.available } : r));
       setNotice("Rider account updated.");
     } catch (error) { setRiderAdminError(error instanceof Error ? error.message : "Unable to update rider."); }
     finally { setRiderAdminBusy(false); }
@@ -282,12 +282,12 @@ export default function PortalDashboard({ role, username }: Props) {
           <div className="portal-section-title"><h2>Portal previews</h2><span>Switch between the demo workspaces</span></div>
           <div className="portal-shortcuts"><Link href="/customer">Customer portal ↗</Link><Link href="/restaurant">Restaurant portal ↗</Link><Link href="/rider">Rider portal ↗</Link></div>
           <div className="portal-section-title"><h2>Platform management</h2><span>Administration modules</span></div>
-          <div className="module-grid">{["Customer accounts","Restaurant approvals","Rider verification","Order management","Payment records","Delivery zones","Commission settings","Platform reports"].map((item,i)=><button className="module-card" key={item} onClick={()=>setActiveTab(item)}><span>{["♙","⌂","🚴","▤","₦","⌖","％","▥"][i]}</span><strong>{item}</strong><small>Open management module →</small></button>)}</div>
+          <div className="module-grid">{["Customer accounts","Restaurant approvals","Rider management","Order management","Payment records","Delivery zones","Commission settings","Platform reports"].map((item,i)=><button className="module-card" key={item} onClick={()=>setActiveTab(item)}><span>{["♙","⌂","🚴","▤","₦","⌖","％","▥"][i]}</span><strong>{item}</strong><small>Open management module →</small></button>)}</div>
           {true ? <>
             <div className="portal-section-title"><h2>Rider management</h2><span>{managedRiders.length} registered riders</span></div>
-            <div className="stats-grid"><div className="stat-card"><span>Total riders</span><strong>{managedRiders.length}</strong><small>Registered delivery accounts</small></div><div className="stat-card"><span>Awaiting approval</span><strong>{managedRiders.filter(r=>!r.approved&&!r.suspended).length}</strong><small>Require verification</small></div><div className="stat-card"><span>Approved</span><strong>{managedRiders.filter(r=>r.approved&&!r.suspended).length}</strong><small>Eligible to go online</small></div><div className="stat-card"><span>Suspended</span><strong>{managedRiders.filter(r=>r.suspended).length}</strong><small>Access restricted</small></div></div>
+            <div className="stats-grid"><div className="stat-card"><span>Total riders</span><strong>{managedRiders.length}</strong><small>Registered delivery accounts</small></div><div className="stat-card"><span>Online</span><strong>{managedRiders.filter(r=>r.available&&!r.suspended).length}</strong><small>Currently accepting deliveries</small></div><div className="stat-card"><span>Active accounts</span><strong>{managedRiders.filter(r=>!r.suspended).length}</strong><small>Can access rider workspace</small></div><div className="stat-card"><span>Suspended</span><strong>{managedRiders.filter(r=>r.suspended).length}</strong><small>Access restricted</small></div></div>
             <form className="restaurant-menu-form rider-create-form" onSubmit={createRider}>
-              <div className="address-form-heading"><h3>Register a delivery rider</h3><p>New accounts remain pending until you approve them.</p></div>
+              <div className="address-form-heading"><h3>Register a delivery rider</h3><p>Rider accounts are activated immediately when you create them.</p></div>
               <label>Full name<input required minLength={3} value={newRider.fullName} onChange={e=>setNewRider(v=>({...v,fullName:e.target.value}))} placeholder="Rider's full name"/></label>
               <label>Email address<input required type="email" value={newRider.email} onChange={e=>setNewRider(v=>({...v,email:e.target.value}))} placeholder="rider@example.com"/></label>
               <label>Username<input required minLength={3} maxLength={24} pattern="[a-zA-Z0-9_]+" value={newRider.username} onChange={e=>setNewRider(v=>({...v,username:e.target.value.toLowerCase()}))} placeholder="rider_username"/></label>
@@ -297,7 +297,7 @@ export default function PortalDashboard({ role, username }: Props) {
               {riderAdminError && <div className="form-error" role="alert">{riderAdminError}</div>}
               <button className="btn" type="submit" disabled={riderAdminBusy}>{riderAdminBusy ? "Please wait…" : "Create rider account"}</button>
             </form>
-            {riderAdminLoading ? <div className="portal-placeholder compact"><h2>Loading rider records…</h2></div> : managedRiders.length ? <div className="rider-management-list">{managedRiders.map(r=><article className="rider-management-card" key={r.id}><div className="rider-management-main"><div className="rider-avatar">{r.name.slice(0,1).toUpperCase()}</div><div><strong>{r.name}</strong><span>{r.email} · {r.phone || "No phone number"}</span><small>{r.vehicleType || "Vehicle not specified"} · {r.deliveries} deliveries · Joined {new Date(r.createdAt).toLocaleDateString("en-NG")}</small></div></div><div className="rider-status-pills"><span className={r.suspended?"rider-pill suspended":r.approved?"rider-pill approved":"rider-pill pending"}>{r.suspended?"Suspended":r.approved?"Approved":"Pending approval"}</span><span className="rider-pill neutral">{r.available?"Online":"Offline"}</span></div><div className="rider-management-actions">{!r.approved && !r.suspended && <button className="btn" disabled={riderAdminBusy} onClick={()=>void moderateRider(r.id,{approved:true})}>Approve rider</button>}{r.approved && !r.suspended && <button className="btn btn-outline" disabled={riderAdminBusy} onClick={()=>void moderateRider(r.id,{suspended:true})}>Suspend</button>}{r.suspended && <button className="btn" disabled={riderAdminBusy} onClick={()=>void moderateRider(r.id,{suspended:false})}>Restore account</button>}{r.approved && !r.suspended && <button className="small-link" disabled={riderAdminBusy} onClick={()=>void moderateRider(r.id,{approved:false})}>Revoke approval</button>}</div></article>)}</div> : <div className="portal-placeholder compact"><h2>No riders registered</h2><p>Create the first rider account using the form above.</p></div>}
+            {riderAdminLoading ? <div className="portal-placeholder compact"><h2>Loading rider records…</h2></div> : managedRiders.length ? <div className="rider-management-list">{managedRiders.map(r=><article className="rider-management-card" key={r.id}><div className="rider-management-main"><div className="rider-avatar">{r.name.slice(0,1).toUpperCase()}</div><div><strong>{r.name}</strong><span>{r.email} · {r.phone || "No phone number"}</span><small>{r.vehicleType || "Vehicle not specified"} · {r.deliveries} deliveries · Joined {new Date(r.createdAt).toLocaleDateString("en-NG")}</small></div></div><div className="rider-status-pills"><span className={r.suspended?"rider-pill suspended":"rider-pill approved"}>{r.suspended?"Suspended":"Active"}</span><span className="rider-pill neutral">{r.available?"Online":"Offline"}</span></div><div className="rider-management-actions">{!r.suspended && <button className="btn btn-outline" disabled={riderAdminBusy} onClick={()=>void moderateRider(r.id,{suspended:true})}>Suspend</button>}{r.suspended && <button className="btn" disabled={riderAdminBusy} onClick={()=>void moderateRider(r.id,{suspended:false})}>Restore account</button>}</div></article>)}</div> : <div className="portal-placeholder compact"><h2>No riders registered</h2><p>Create the first rider account using the form above.</p></div>}
           </> : <div className="portal-placeholder compact"><h2>{activeTab === "Overview" ? "System activity" : activeTab}</h2><p>{activeTab === "Overview" ? "No live transactions yet. Connect your database to begin managing real customers, restaurants, riders and orders." : "This management workspace is ready for its database-backed implementation."}</p></div>}
         </>}
 
