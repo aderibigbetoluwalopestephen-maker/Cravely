@@ -18,6 +18,7 @@ export default function RestaurantWorkspace({ username }: { username: string }) 
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [meal, setMeal] = useState({ name: "", category: "Rice", description: "", price: "", imageUrl: "" });
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   async function load() {
     setLoading(true); setError("");
@@ -70,8 +71,20 @@ export default function RestaurantWorkspace({ username }: { username: string }) 
 
   async function addMeal(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const ok = await request("/api/restaurant/workspace", "POST", { ...meal, price: Number(meal.price) });
-    if (ok) setMeal({ name: "", category: "Rice", description: "", price: "", imageUrl: "" });
+    const ok = editingId
+      ? await request("/api/restaurant/menu/" + editingId, "PATCH", { ...meal, price: Number(meal.price) })
+      : await request("/api/restaurant/workspace", "POST", { ...meal, price: Number(meal.price) });
+    if (ok) {
+      setMeal({ name: "", category: "Rice", description: "", price: "", imageUrl: "" });
+      setEditingId(null);
+      setNotice(editingId ? "Menu item updated successfully." : "Menu item added successfully.");
+    }
+  }
+
+  function editMeal(item: MenuItem) {
+    setEditingId(item.id);
+    setMeal({ name: item.name, category: item.category, description: item.description || "", price: String(item.price), imageUrl: item.image || "" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   async function updateOrder(order: Order, status: string) {
@@ -117,15 +130,16 @@ export default function RestaurantWorkspace({ username }: { username: string }) 
           {tab === "Menu" && <>
             <div className="portal-section-title"><h2>Your menu</h2><span>{data.menu.length} saved items</span></div>
             <form className="restaurant-menu-form" onSubmit={addMeal}>
+              <div className="section-kicker">{editingId ? "EDIT MENU ITEM" : "ADD A NEW MEAL"}</div>
               <label>Meal name<input required minLength={2} value={meal.name} onChange={e => setMeal(v => ({...v,name:e.target.value}))} placeholder="e.g. Ofada rice combo"/></label>
               <label>Category<input required value={meal.category} onChange={e => setMeal(v => ({...v,category:e.target.value}))} placeholder="Rice, Swallow, Grills…"/></label>
               <label>Description<input value={meal.description} onChange={e => setMeal(v => ({...v,description:e.target.value}))} placeholder="Describe this meal"/></label>
               <label>Price (₦)<input required type="number" min="1" step="1" value={meal.price} onChange={e => setMeal(v => ({...v,price:e.target.value}))} placeholder="4500"/></label>
               <label>Food photo <span className="auth-muted">(optional · JPG, PNG or WEBP, max 8MB)</span><input type="file" accept="image/*" onChange={e => void compressMealPhoto(e.target.files?.[0])}/></label>
               {meal.imageUrl && <div><img src={meal.imageUrl} alt="Food preview" style={{width:110,height:90,objectFit:"cover",borderRadius:10}}/><button type="button" className="small-link danger-link" onClick={() => setMeal(v => ({...v,imageUrl:""}))}>Remove photo</button></div>}
-              <button className="btn" type="submit" disabled={saving}>+ Add menu item</button>
+              <div style={{display:"flex",gap:10,flexWrap:"wrap"}}><button className="btn" type="submit" disabled={saving}>{saving ? "Saving…" : editingId ? "Save changes" : "+ Add menu item"}</button>{editingId && <button type="button" className="btn btn-outline" onClick={() => { setEditingId(null); setMeal({ name: "", category: "Rice", description: "", price: "", imageUrl: "" }); }}>Cancel edit</button>}</div>
             </form>
-            {data.menu.length ? <div className="restaurant-menu-list">{data.menu.map(item => <div className="restaurant-menu-row" key={item.id}>{item.image && <img src={item.image} alt={item.name} style={{width:64,height:64,objectFit:"cover",borderRadius:10}}/>}<div><strong>{item.name}</strong><span>{item.category} · {money(item.price)}</span>{item.description && <small>{item.description}</small>}</div><span className={item.available ? "availability-on" : "availability-off"}>{item.available ? "Available" : "Unavailable"}</span><button className="small-link" disabled={saving} onClick={() => void request("/api/restaurant/menu/" + item.id,"PATCH",{available:!item.available})}>{item.available ? "Mark unavailable" : "Make available"}</button><button className="small-link danger-link" disabled={saving} onClick={() => { if (window.confirm("Remove " + item.name + " from your menu?")) void request("/api/restaurant/menu/" + item.id,"DELETE"); }}>Remove</button></div>)}</div> : <div className="portal-placeholder compact"><h2>Your menu is empty</h2><p>Add your first meal using the form above.</p></div>}
+            {data.menu.length ? <div className="restaurant-menu-list">{data.menu.map(item => <div className="restaurant-menu-row" key={item.id}>{item.image && <img src={item.image} alt={item.name} style={{width:64,height:64,objectFit:"cover",borderRadius:10}}/>}<div><strong>{item.name}</strong><span>{item.category} · {money(item.price)}</span>{item.description && <small>{item.description}</small>}</div><span className={item.available ? "availability-on" : "availability-off"}>{item.available ? "Available" : "Unavailable"}</span><button className="small-link" disabled={saving} onClick={() => editMeal(item)}>Edit / photo</button><button className="small-link" disabled={saving} onClick={() => void request("/api/restaurant/menu/" + item.id,"PATCH",{available:!item.available})}>{item.available ? "Mark unavailable" : "Make available"}</button><button className="small-link danger-link" disabled={saving} onClick={() => { if (window.confirm("Remove " + item.name + " from your menu?")) void request("/api/restaurant/menu/" + item.id,"DELETE"); }}>Remove</button></div>)}</div> : <div className="portal-placeholder compact"><h2>Your menu is empty</h2><p>Add your first meal using the form above.</p></div>}
           </>}
           {tab === "Availability" && <div className="portal-placeholder"><div className="placeholder-icon">◷</div><h2>{data.restaurant.isOpen ? "Your restaurant is open" : "Your restaurant is paused"}</h2><p>This setting is saved to the Cravely database and applies across devices.</p><button className={data.restaurant.isOpen ? "btn btn-outline" : "btn"} disabled={saving} onClick={() => void request("/api/restaurant/status","PATCH",{isOpen:!data.restaurant.isOpen})}>{data.restaurant.isOpen ? "Pause incoming orders" : "Resume incoming orders"}</button></div>}
           {tab === "Sales" && <><div className="stats-grid"><div className="stat-card"><span>Delivered sales</span><strong>{money(deliveredSales)}</strong><small>Only delivered orders</small></div><div className="stat-card"><span>Delivered orders</span><strong>{data.orders.filter(o => o.status === "DELIVERED").length}</strong><small>Completed deliveries</small></div><div className="stat-card"><span>Average delivered order</span><strong>{money(data.orders.filter(o => o.status === "DELIVERED").length ? deliveredSales / data.orders.filter(o => o.status === "DELIVERED").length : 0)}</strong><small>Calculated from real records</small></div></div><div className="portal-placeholder compact"><h2>Sales report</h2><p>These totals are calculated from this restaurant&apos;s database orders. Payment settlement and downloadable reports will be added with the payment integration.</p></div></>}
