@@ -12,7 +12,11 @@ export async function GET() {
     const rider = await prisma.rider.findUnique({ where: { userId: session.userId } });
     if (!rider) return NextResponse.json({ error: "Your rider profile is not set up yet. Contact Cravely support." }, { status: 404 });
     if (rider.isSuspended) return NextResponse.json({ error: "Your rider account is suspended. Please contact Cravely support." }, { status: 403 });
-    const [available, deliveries] = await Promise.all([
+    const expiredReservations = await prisma.delivery.findMany({ where: { riderId: rider.id, reservationExpiresAt: { lt: new Date() }, order: { payment: { is: { status: "PENDING" } } } }, select: { id: true } });
+    for (const reservation of expiredReservations) {
+      await prisma.$transaction([prisma.delivery.update({ where: { id: reservation.id }, data: { riderId: null, reservationExpiresAt: null } }), prisma.rider.update({ where: { id: rider.id }, data: { isAvailable: true } })]);
+    }
+    const [available, deliveries, reviews] = await Promise.all([
       prisma.order.findMany({
         where: { status: "READY_FOR_PICKUP", payment: { is: { status: "SUCCESSFUL" } }, OR: [{ delivery: { is: null } }, { delivery: { is: { riderId: null } } }] },
         include: { restaurant: { select: { name: true, address: true } }, address: true, items: true },
@@ -22,7 +26,8 @@ export async function GET() {
         where: { riderId: rider.id },
         include: { order: { include: { restaurant: { select: { name: true, address: true } }, address: true, items: true } } },
         orderBy: { createdAt: "desc" }, take: 100
-      })
+      }),
+      prisma.riderReview.findMany({ where: { riderId: rider.id }, select: { rating: true } })
     ]);
     const mapOrder = (order: typeof available[number]) => ({
       id: order.id, number: order.orderNumber, status: order.status, totalNaira: order.totalKobo / 100,
@@ -32,7 +37,7 @@ export async function GET() {
       items: order.items.map(item => ({ name: item.itemName, quantity: item.quantity }))
     });
     return NextResponse.json({
-      rider: { id: rider.id, available: rider.isAvailable, vehicleType: rider.vehicleType },
+      rider: { id: rider.id, available: rider.isAvailable, vehicleType: rider.vehicleType, rating: reviews.length ? Number((reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length).toFixed(1)) : 0, reviewCount: reviews.length },
       availableJobs: available.map(mapOrder),
       deliveries: deliveries.map(delivery => ({ ...mapOrder(delivery.order), pickedUpAt: delivery.pickupTime, deliveredAt: delivery.deliveredAt }))
     });
@@ -69,7 +74,7 @@ export async function PATCH(request: NextRequest) {
     if (action === "picked_up") {
       if (delivery.order.status !== "READY_FOR_PICKUP") return NextResponse.json({ error: "The restaurant has not marked this order ready for pickup." }, { status: 409 });
       await prisma.$transaction([
-        prisma.delivery.update({ where: { id: delivery.id }, data: { pickupTime: new Date() } }),
+        prisma.delivery.update({ where: { id: delivery.id }, data: { pickupTime: new Date(), reservationExpiresAt: null } }),
         prisma.order.update({ where: { id: orderId }, data: { status: "PICKED_UP" } })
       ]);
     } else {
