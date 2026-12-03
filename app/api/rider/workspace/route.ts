@@ -56,6 +56,10 @@ export async function PATCH(request: NextRequest) {
     if (!rider) return NextResponse.json({ error: "Rider profile not found." }, { status: 404 });
     if (rider.isSuspended) return NextResponse.json({ error: "Your rider account is suspended. Please contact Cravely support." }, { status: 403 });
     if (body.action === "availability") {
+      if (Boolean(body.available)) {
+        const activeDelivery = await prisma.delivery.findFirst({ where: { riderId: rider.id, order: { status: { notIn: ["DELIVERED", "CANCELLED"] } } }, select: { id: true } });
+        if (activeDelivery) return NextResponse.json({ error: "Complete your assigned delivery before going online for another order." }, { status: 409 });
+      }
       const updated = await prisma.rider.update({ where: { id: rider.id }, data: { isAvailable: Boolean(body.available) } });
       return NextResponse.json({ success: true, available: updated.isAvailable });
     }
