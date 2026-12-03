@@ -31,7 +31,11 @@ export default function RestaurantWorkspace({ username }: { username: string }) 
     finally { setLoading(false); }
   }
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    void load();
+    const timer = window.setInterval(() => { void load(); }, 20000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   async function request(url: string, method: string, body?: unknown) {
     setSaving(true); setError(""); setNotice("");
