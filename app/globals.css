@@ -637,3 +637,11 @@ body{background:#fffdfb}
 .auth-logo{display:block;width:174px;height:auto;object-fit:contain}
 .portal-brand-logo{display:block;width:154px;height:auto;max-height:54px;object-fit:contain}
 @media(max-width:640px){.brand-logo{width:146px;max-height:52px}.brand-logo-footer{width:168px}.auth-logo{width:158px}.portal-brand-logo{width:140px}}
+
+
+/* Text-only Cravely wordmark — no logo artwork */
+.brand-wordmark,.portal-wordmark,.auth-wordmark{display:inline-block;color:#20202a;font-family:var(--font-inter),Arial,sans-serif;font-size:30px;font-weight:900;letter-spacing:-1.8px;line-height:1;text-decoration:none}
+.footer-wordmark{font-size:32px}
+.auth-wordmark{color:#292333;font-size:27px}
+.portal-wordmark{color:#252332;font-size:25px}
+.auth-logo-link{background:transparent;box-shadow:none;padding:0}
