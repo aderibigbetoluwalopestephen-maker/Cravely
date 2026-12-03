@@ -16,6 +16,9 @@ export default function CheckoutPage() {
   const [area, setArea] = useState("");
   const [notes, setNotes] = useState("");
   const [email, setEmail] = useState("");
+  const [riders, setRiders] = useState<{id:string;name:string;vehicleType:string|null;rating:number;reviewCount:number}[]>([]);
+  const [riderId, setRiderId] = useState("");
+  const [ridersLoading, setRidersLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [paymentResult, setPaymentResult] = useState<"success" | "failed" | "">("");
@@ -35,6 +38,7 @@ export default function CheckoutPage() {
     } else {
       setLines(readCart());
     }
+    fetch("/api/customer/riders", { cache: "no-store" }).then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "Could not load available riders."); return data; }).then(data => { setRiders(data.riders || []); if (data.riders?.length) setRiderId(data.riders[0].id); }).catch(err => setError(err instanceof Error ? err.message : "Could not load available riders.")).finally(() => setRidersLoading(false));
     fetch("/api/customer/workspace", { cache: "no-store" })
       .then(async response => { if (!response.ok) return null; return response.json(); })
       .then(data => {
@@ -64,7 +68,7 @@ export default function CheckoutPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          recipient: name, phone, addressLine: address, area, notes,
+          recipient: name, phone, addressLine: address, area, notes, riderId,
           items: lines.map(line => ({ itemId: line.itemId, quantity: line.quantity }))
         })
       });
@@ -93,8 +97,10 @@ export default function CheckoutPage() {
           <label>Phone number<input required type="tel" minLength={7} value={phone} onChange={e=>setPhone(e.target.value)} placeholder="e.g. 08012345678"/></label>
           <label>Street address<input required minLength={5} value={address} onChange={e=>setAddress(e.target.value)} placeholder="House number and street name"/></label>
           <label>Area in Ibadan<input required minLength={2} value={area} onChange={e=>setArea(e.target.value)} placeholder="e.g. Bodija, UI, Challenge"/></label>
+          <label>Choose your delivery rider<select required value={riderId} onChange={e=>setRiderId(e.target.value)} disabled={ridersLoading || !riders.length}><option value="">{ridersLoading ? "Finding available riders…" : riders.length ? "Select a rider" : "No riders available right now"}</option>{riders.map(rider=><option key={rider.id} value={rider.id}>{rider.name} · {rider.vehicleType || "Delivery rider"} · {rider.reviewCount ? "★ "+rider.rating+" ("+rider.reviewCount+" reviews)" : "New rider"}</option>)}</select></label>
+          {!ridersLoading && !riders.length && <p className="form-error">There are no riders online right now. Please try again shortly.</p>}
           <label>Delivery notes <span>(optional)</span><textarea value={notes} onChange={e=>setNotes(e.target.value)} maxLength={500} placeholder="Landmark or instructions for the rider"/></label>
-          <button className="order-primary-button" disabled={busy || !lines.length}><FontAwesomeIcon icon={faLock}/> {busy ? "Connecting to Paystack…" : "Continue to secure payment"}</button>
+          <button className="order-primary-button" disabled={busy || !lines.length || !riderId || ridersLoading || !riders.length}><FontAwesomeIcon icon={faLock}/> {busy ? "Connecting to Paystack…" : "Continue to secure payment"}</button>
           <p className="checkout-disclaimer">You will be redirected to Paystack to complete payment securely. Your order is sent to the restaurant only after payment is verified.</p>
         </form>}
       </section>
