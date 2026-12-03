@@ -98,7 +98,7 @@ export default function RestaurantWorkspace({ username }: { username: string }) 
 
   return <div className="portal-shell">
     <aside className="portal-sidebar">
-      <Link href="/" className="brand"><span className="brand-mark">c</span>cravely<span style={{color:"var(--orange)"}}>.</span></Link>
+      <Link href="/" className="brand brand-logo-link">Cravely</Link>
       <div className="portal-label">RESTAURANT PORTAL</div>
       <nav className="portal-nav">{(["Overview", "Orders", "Menu", "Availability", "Sales"] as Tab[]).map(item => <button key={item} className={tab === item ? "selected" : ""} onClick={() => setTab(item)}>{item}</button>)}</nav>
       <div className="sidebar-bottom"><div className="user-chip"><span className="avatar">{username.slice(0,1).toUpperCase()}</span><div><strong>{username}</strong><small>restaurant owner</small></div></div><button className="logout-button" onClick={logout}>↗ &nbsp;Sign out</button></div>
