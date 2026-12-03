@@ -49,6 +49,7 @@ model User {
   orders       Order[]
   ownedRestaurants Restaurant[] @relation("RestaurantOwner")
   riderProfile Rider?
+  riderReviews RiderReview[] @relation("CustomerRiderReviews")
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
 
@@ -151,6 +152,7 @@ model Order {
   items             OrderItem[]
   payment           Payment?
   delivery          Delivery?
+  riderReview       RiderReview?
   createdAt         DateTime       @default(now())
   updatedAt         DateTime       @updatedAt
 
@@ -180,12 +182,14 @@ model Rider {
   vehicleType String?
   user        User       @relation(fields: [userId], references: [id])
   deliveries  Delivery[]
+  reviews     RiderReview[]
 }
 
 model Delivery {
   id             String   @id @default(cuid())
   orderId        String   @unique
   riderId        String?
+  reservationExpiresAt DateTime?
   pickupTime     DateTime?
   deliveredAt    DateTime?
   pickupLatitude Float?
@@ -197,6 +201,21 @@ model Delivery {
   createdAt      DateTime @default(now())
 
   @@index([riderId])
+}
+
+model RiderReview {
+  id         String   @id @default(cuid())
+  orderId    String   @unique
+  riderId    String
+  customerId String
+  rating     Int
+  comment    String?
+  order      Order    @relation(fields: [orderId], references: [id])
+  rider      Rider    @relation(fields: [riderId], references: [id])
+  customer   User     @relation("CustomerRiderReviews", fields: [customerId], references: [id])
+  createdAt  DateTime @default(now())
+
+  @@index([riderId, createdAt])
 }
 
 model Payment {
