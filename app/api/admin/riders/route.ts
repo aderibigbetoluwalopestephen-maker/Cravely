@@ -18,7 +18,7 @@ export async function GET() {
       orderBy: { user: { createdAt: "desc" } },
       include: { user: { select: { id: true, fullName: true, email: true, phone: true, createdAt: true } }, _count: { select: { deliveries: true } } }
     });
-    return NextResponse.json({ riders: rows.map(r => ({ id: r.id, userId: r.user.id, name: r.user.fullName, email: r.user.email, phone: r.user.phone, vehicleType: r.vehicleType, available: r.isAvailable, approved: r.isApproved, suspended: r.isSuspended, deliveries: r._count.deliveries, createdAt: r.user.createdAt })) });
+    return NextResponse.json({ riders: rows.map(r => ({ id: r.id, userId: r.user.id, name: r.user.fullName, email: r.user.email, phone: r.user.phone, vehicleType: r.vehicleType, available: r.isAvailable, suspended: r.isSuspended, deliveries: r._count.deliveries, createdAt: r.user.createdAt })) });
   } catch (error) {
     console.error("Rider management load failed", error);
     return NextResponse.json({ error: "Unable to load rider records." }, { status: 500 });
@@ -56,15 +56,14 @@ export async function PATCH(request: NextRequest) {
   try {
     const body = await request.json();
     const id = String(body.id || "");
-    if (!id || (typeof body.approved !== "boolean" && typeof body.suspended !== "boolean")) return NextResponse.json({ error: "Choose a rider and an account action." }, { status: 400 });
+    if (!id || typeof body.suspended !== "boolean") return NextResponse.json({ error: "Choose a rider and a suspension action." }, { status: 400 });
     const existing = await prisma.rider.findUnique({ where: { id }, select: { id: true } });
     if (!existing) return NextResponse.json({ error: "Rider account not found." }, { status: 404 });
-    const data: { isApproved?: boolean; isSuspended?: boolean; isAvailable?: boolean } = {};
-    if (typeof body.approved === "boolean") data.isApproved = body.approved;
-    if (typeof body.suspended === "boolean") data.isSuspended = body.suspended;
-    if (body.suspended === true || body.approved === false) data.isAvailable = false;
+    const data: { isSuspended?: boolean; isAvailable?: boolean } = {};
+    data.isSuspended = body.suspended;
+    if (body.suspended === true) data.isAvailable = false;
     const updated = await prisma.rider.update({ where: { id }, data });
-    return NextResponse.json({ success: true, rider: { id: updated.id, approved: updated.isApproved, suspended: updated.isSuspended, available: updated.isAvailable } });
+    return NextResponse.json({ success: true, rider: { id: updated.id, suspended: updated.isSuspended, available: updated.isAvailable } });
   } catch (error) {
     console.error("Rider moderation failed", error);
     return NextResponse.json({ error: "Unable to update this rider account." }, { status: 500 });
