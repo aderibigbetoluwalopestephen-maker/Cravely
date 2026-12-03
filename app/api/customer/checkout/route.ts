@@ -6,8 +6,7 @@ export const runtime = "nodejs";
 export async function POST(request: NextRequest) {
   const session = await getSession();
   if (!session || session.role !== "CUSTOMER") return NextResponse.json({ error: "Please sign in as a customer before checkout." }, { status: 401 });
-  const secret = process.env.PAYSTACK_SECRET_KEY;
-  if (!secret) return NextResponse.json({ error: "Online payment is not configured yet. Please contact Cravely support." }, { status: 503 });
+
   try {
     const body = await request.json();
     const lines = Array.isArray(body.items) ? body.items : [];
@@ -37,17 +36,16 @@ export async function POST(request: NextRequest) {
     const order = await prisma.$transaction(async tx => {
       const reserved = await tx.rider.updateMany({ where: { id: riderId, isAvailable: true, isSuspended: false }, data: { isAvailable: false } });
       if (reserved.count !== 1) throw new Error("That rider is no longer available. Please choose another rider.");
-      return tx.order.create({ data: { orderNumber, customerId: user.id, restaurantId: restaurant.id, addressId: address.id, subtotalKobo, deliveryFeeKobo, totalKobo, notes: notes || null, items: { create: menuItems.map(item => ({ menuItemId: item.id, itemName: item.name, unitPriceKobo: item.priceKobo, quantity: quantities.get(item.id)! })) }, delivery: { create: { riderId, reservationExpiresAt: new Date(Date.now() + 15 * 60 * 1000) } }, payment: { create: { reference, amountKobo: totalKobo, provider: "PAYSTACK", status: "PENDING" } } } });
+      return tx.order.create({
+        data: {
+          orderNumber, customerId: user.id, restaurantId: restaurant.id, addressId: address.id,
+          subtotalKobo, deliveryFeeKobo, totalKobo, notes: notes || null,
+          items: { create: menuItems.map(item => ({ menuItemId: item.id, itemName: item.name, unitPriceKobo: item.priceKobo, quantity: quantities.get(item.id)! })) },
+          delivery: { create: { riderId, reservationExpiresAt: null } },
+          payment: { create: { reference: "COD-" + randomBytes(16).toString("hex"), amountKobo: totalKobo, provider: "PAY_ON_DELIVERY", status: "PENDING" } }
+        }
+      });
     });
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
-    const response = await fetch("https://api.paystack.co/transaction/initialize", { method: "POST", headers: { Authorization: "Bearer " + secret, "Content-Type": "application/json" }, body: JSON.stringify({ email: user.email, amount: totalKobo, reference, callback_url: appUrl + "/api/payments/verify", metadata: { orderId: order.id, orderNumber, customerName: user.fullName, restaurant: restaurant.name } }), cache: "no-store" });
-    const data = await response.json();
-    if (!response.ok || !data.status || !data.data?.authorization_url) { await prisma.$transaction([
-      prisma.payment.update({ where: { reference }, data: { status: "FAILED" } }),
-      prisma.order.update({ where: { id: order.id }, data: { status: "CANCELLED" } }),
-      prisma.delivery.update({ where: { orderId: order.id }, data: { riderId: null, reservationExpiresAt: null } }),
-      prisma.rider.update({ where: { id: riderId }, data: { isAvailable: true } })
-    ]); return NextResponse.json({ error: data.message || "Unable to start payment. Please try again." }, { status: 502 }); }
-    return NextResponse.json({ authorizationUrl: data.data.authorization_url, orderNumber });
+    return NextResponse.json({ success: true, orderNumber: order.orderNumber, paymentMethod: "PAY_ON_DELIVERY" });
   } catch (error) { console.error("Checkout order creation failed", error); return NextResponse.json({ error: "We could not create your order. Please try again." }, { status: 500 }); }
 }
