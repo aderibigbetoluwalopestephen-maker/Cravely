@@ -35,7 +35,7 @@ export default function LoginPage() {
     <>
       <header className="auth-site-header">
         <div className="auth-site-header-inner">
-          <Link href="/" className="brand" aria-label="Cravely home"><span className="brand-mark">c</span>cravely<span className="brand-period">.</span></Link>
+          <Link href="/" className="brand brand-logo-link" aria-label="Cravely home"><img src="/cravely-logo.svg" alt="Cravely — Crave it. Get it." className="brand-logo" /></Link>
           <nav className="auth-desktop-nav" aria-label="Main navigation">
             <Link href="/#restaurants">Discover</Link><Link href="/#how-it-works">How it works</Link><Link href="/#partner">For restaurants</Link>
           </nav>
@@ -57,7 +57,7 @@ export default function LoginPage() {
       <section className="auth-visual">
         <div className="auth-visual-overlay" />
         <div className="auth-visual-top">
-          <Link href="/" className="auth-brand"><span className="auth-brand-mark">c</span>cravely<span>.</span></Link>
+          <Link href="/" className="auth-brand auth-logo-link"><img src="/cravely-logo.svg" alt="Cravely — Crave it. Get it." className="auth-logo" /></Link>
           <span className="auth-city"><i /> SERVING IBADAN</span>
         </div>
         <div className="auth-visual-copy">
@@ -75,7 +75,7 @@ export default function LoginPage() {
       </section>
 
       <section className="auth-form-side">
-        <div className="auth-mobile-brand"><Link href="/" className="auth-brand"><span className="auth-brand-mark">c</span>cravely<span>.</span></Link><span className="auth-city"><i /> IBADAN</span></div>
+        <div className="auth-mobile-brand"><Link href="/" className="auth-brand auth-logo-link"><img src="/cravely-logo.svg" alt="Cravely — Crave it. Get it." className="auth-logo" /></Link><span className="auth-city"><i /> IBADAN</span></div>
         <div className="auth-form-wrap">
           <Link href="/" className="auth-back-link">← <span>Back to Cravely</span></Link>
           <div className="auth-welcome-icon">✳</div>
