@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
     const existing = await prisma.user.findFirst({ where: { OR: [{ email }, { username }, { phone }] }, select: { id: true } });
     if (existing) return NextResponse.json({ error: "An account already uses this email, username or phone number." }, { status: 409 });
     const user = await prisma.user.create({
-      data: { fullName, email, username, phone, passwordHash: await hashPassword(password), role: "RIDER", riderProfile: { create: { vehicleType: vehicleType || null, isAvailable: false, isApproved: false, isSuspended: false } } },
+      data: { fullName, email, username, phone, passwordHash: await hashPassword(password), role: "RIDER", riderProfile: { create: { vehicleType: vehicleType || null, isAvailable: false, isApproved: true, isSuspended: false } } },
       select: { id: true, fullName: true, email: true, username: true }
     });
     return NextResponse.json({ success: true, rider: user }, { status: 201 });
