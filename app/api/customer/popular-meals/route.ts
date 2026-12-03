@@ -10,6 +10,7 @@ export async function GET() {
     const meals = await prisma.menuItem.findMany({
       where: {
         isAvailable: true,
+        imageUrl: { not: null },
         restaurant: {
           status: "ACTIVE",
           isOpen: true,
