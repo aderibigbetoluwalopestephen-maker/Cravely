@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { demoRestaurants } from "../lib/demo-menu";
 import { addCartItem, cartCount, readCart } from "../lib/cart";
 import {
   faBowlFood, faUtensils, faBurger, faDrumstickBite, faGlassWater,
@@ -11,6 +10,8 @@ import {
   faWandMagicSparkles, faArrowUpRightFromSquare, faClock, faTruckFast,
   faArrowRight, faShieldHeart, faLeaf, faSliders, faCartShopping, faBars, faXmark, faBell
 } from "@fortawesome/free-solid-svg-icons";
+
+type FeaturedMeal = { id: string; name: string; price: number; image: string; restaurantSlug: string; restaurantName: string };
 
 const categories = [
   { name: "All", icon: faUtensils, count: "Explore everything" },
@@ -38,13 +39,26 @@ export default function Home() {
   const [sortBy, setSortBy] = useState("recommended");
   const [basketCount, setBasketCount] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [featuredMeals, setFeaturedMeals] = useState<FeaturedMeal[]>([]);
+  const [featuredMealsLoading, setFeaturedMealsLoading] = useState(true);
   useEffect(() => {
     const refresh = () => setBasketCount(cartCount(readCart()));
     refresh();
     window.addEventListener("cravely-cart-updated", refresh);
     return () => window.removeEventListener("cravely-cart-updated", refresh);
   }, []);
-  const featuredMeals = demoRestaurants.flatMap((restaurant) => restaurant.menu.filter((item) => item.popular).map((item) => ({ ...item, restaurantSlug: restaurant.slug, restaurantName: restaurant.name }))).slice(0, 6);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/customer/popular-meals", { cache: "no-store" })
+      .then(async response => {
+        if (!response.ok) throw new Error("Could not load meals");
+        return response.json();
+      })
+      .then(result => { if (active) setFeaturedMeals(Array.isArray(result.meals) ? result.meals : []); })
+      .catch(() => { if (active) setFeaturedMeals([]); })
+      .finally(() => { if (active) setFeaturedMealsLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   const filteredRestaurants = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -143,11 +157,13 @@ export default function Home() {
             </div>
             <div className="popular-meals-grid">
               {featuredMeals.map((item) => <article className="popular-meal-card" key={item.id}>
-                <a className="popular-meal-image" href={"/restaurant/" + item.restaurantSlug}><img src={item.image} alt={item.name} loading="lazy"/><span>Popular pick</span></a>
+                <a className="popular-meal-image" href={"/restaurant/" + item.restaurantSlug}><img src={item.image} alt={item.name} loading="lazy"/><span>Fresh from the kitchen</span></a>
                 <div className="popular-meal-info"><small>{item.restaurantName}</small><a href={"/restaurant/" + item.restaurantSlug}><h3>{item.name}</h3></a><div className="popular-meal-bottom"><strong>₦{item.price.toLocaleString("en-NG")}</strong><button onClick={() => addCartItem({itemId:item.id,restaurantSlug:item.restaurantSlug,restaurantName:item.restaurantName,name:item.name,price:item.price,image:item.image})}>+ Add</button></div></div>
               </article>)}
+              {!featuredMealsLoading && featuredMeals.length === 0 && <div className="empty-state">No meals have been posted by restaurants yet. Check back when our restaurant partners publish their menus.</div>}
+              {featuredMealsLoading && <div className="empty-state">Loading meals from Cravely restaurants…</div>}
             </div>
-            <p className="demo-disclaimer">These featured meals are sample listings for the Cravely preview.</p>
+            <p className="demo-disclaimer">Meals shown here are posted by active restaurants on Cravely. New menu uploads appear automatically.</p>
           </div>
         </section>
 
