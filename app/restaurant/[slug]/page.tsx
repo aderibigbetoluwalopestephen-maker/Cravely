@@ -9,12 +9,12 @@ import { addCartItem, readCart, cartCount } from "../../../lib/cart";
 
 export default function RestaurantMenuPage() {
   const params = useParams<{slug:string}>();
-  const restaurant = demoRestaurants.find((entry) => entry.slug === params.slug);
+  const demoRestaurant = demoRestaurants.find((entry) => entry.slug === params.slug);\n  const [liveRestaurant, setLiveRestaurant] = useState<DemoRestaurant | null>(null);\n  const restaurant = liveRestaurant || demoRestaurant;
   const [activeCategory,setActiveCategory] = useState("All");
   const [added,setAdded] = useState("");
   const [count,setCount] = useState(0);
   const [favourites,setFavourites] = useState<string[]>([]);
-  useEffect(()=>{try{setFavourites(JSON.parse(localStorage.getItem("cravely-favourites")||"[]"));}catch{}},[]);
+  useEffect(()=>{try{setFavourites(JSON.parse(localStorage.getItem("cravely-favourites")||"[]"));}catch{}},[]);\n  useEffect(() => { let active = true; fetch("/api/restaurants/" + encodeURIComponent(params.slug), { cache: "no-store" }).then(async response => { if (!response.ok) return null; const result = await response.json(); return result.restaurant as DemoRestaurant; }).then(value => { if (active && value) setLiveRestaurant(value); }).catch(() => {}); return () => { active = false; }; }, [params.slug]);
   const toggleFavourite=(id:string)=>{const next=favourites.includes(id)?favourites.filter(x=>x!==id):[...favourites,id];setFavourites(next);localStorage.setItem("cravely-favourites",JSON.stringify(next));};
   const categories = useMemo(() => restaurant ? ["All",...Array.from(new Set(restaurant.menu.map(item=>item.category)))] : ["All"],[restaurant]);
   if (!restaurant) return <main className="ordering-page"><div className="container"><h1>Restaurant not found</h1><Link className="order-back" href="/">Back to Cravely</Link></div></main>;
