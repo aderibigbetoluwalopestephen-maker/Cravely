@@ -12,7 +12,8 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Cravely — Good food, closer to you",
   description: "Discover restaurants and get your favourite meals delivered across Ibadan.",
-  applicationName: "Cravely"
+  applicationName: "Cravely",
+  icons: { icon: "/cravely-logo.svg", shortcut: "/cravely-logo.svg" }
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
