@@ -241,7 +241,7 @@ export default function PortalDashboard({ role, username }: Props) {
 
   return <div className="portal-shell">
     <aside className="portal-sidebar">
-      <Link href="/" className="brand"><span className="brand-mark">c</span>cravely<span style={{color:"var(--orange)"}}>.</span></Link>
+      <Link href="/" className="brand brand-logo-link" aria-label="Cravely home"><img src="/cravely-logo.svg" alt="Cravely — Crave it. Get it." className="portal-brand-logo" /></Link>
       <div className="portal-label">{role === "ADMIN" ? "ADMINISTRATION" : role + " PORTAL"}</div>
       <nav className="portal-nav">{details.links.map(link => <button key={link} className={activeTab === link ? "selected" : ""} onClick={() => setActiveTab(link)}>{link}</button>)}</nav>
       <div className="sidebar-bottom"><div className="user-chip"><span className="avatar">{username.slice(0,1).toUpperCase()}</span><div><strong>{username}</strong><small>{role.toLowerCase()}</small></div></div><button className="logout-button" onClick={logout}>↗ &nbsp;Sign out</button></div>
