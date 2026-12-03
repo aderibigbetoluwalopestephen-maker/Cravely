@@ -22,7 +22,7 @@ export async function GET() {
             restaurant: { select: { name: true } },
             items: { select: { itemName: true, quantity: true, unitPriceKobo: true } },
             payment: { select: { status: true } },
-            delivery: { include: { rider: { include: { user: { select: { fullName: true, phone: true } } } } } }
+            delivery: { include: { rider: { include: { user: { select: { fullName: true, phone: true } }, reviews: { select: { rating: true } } } } } }, riderReview: { select: { rating: true, comment: true, createdAt: true } }
           }
         }
       }
@@ -38,7 +38,8 @@ export async function GET() {
         id: order.id, number: order.orderNumber, status: order.status, totalNaira: order.totalKobo / 100,
         createdAt: order.createdAt, restaurant: order.restaurant.name, payment: order.payment?.status || "NOT_STARTED",
         items: order.items.map(item => ({ name: item.itemName, quantity: item.quantity, unitPriceNaira: item.unitPriceKobo / 100 })),
-        rider: order.delivery?.rider?.user ? { name: order.delivery.rider.user.fullName, phone: order.delivery.rider.user.phone } : null
+        rider: order.delivery?.rider?.user ? { name: order.delivery.rider.user.fullName, phone: order.delivery.rider.user.phone, rating: order.delivery.rider.reviews.length ? Number((order.delivery.rider.reviews.reduce((sum, review) => sum + review.rating, 0) / order.delivery.rider.reviews.length).toFixed(1)) : 0, reviewCount: order.delivery.rider.reviews.length } : null,
+        riderReview: order.riderReview ? { rating: order.riderReview.rating, comment: order.riderReview.comment, createdAt: order.riderReview.createdAt } : null
       }))
     });
   } catch (error) {
