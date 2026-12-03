@@ -87,7 +87,7 @@ export default function AdminWorkspace({ username }: { username: string }) {
 
   return <div className="portal-shell">
     <aside className="portal-sidebar">
-      <Link href="/" className="brand brand-logo-link" aria-label="Cravely home"><img src="/cravely-logo.svg" alt="Cravely — Crave it. Get it." className="portal-brand-logo" /></Link>
+      <Link href="/" className="brand brand-logo-link" aria-label="Cravely home"><span className="portal-wordmark">Cravely</span></Link>
       <div className="portal-label">SUPER ADMINISTRATION</div>
       <nav className="portal-nav">{nav.map(item => <button key={item} className={tab === item ? "selected" : ""} onClick={() => setTab(item)}>{item}</button>)}</nav>
       <div className="sidebar-bottom">
