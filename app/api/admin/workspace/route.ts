@@ -41,7 +41,16 @@ export async function GET() {
     });
   } catch (error) {
     console.error("Admin workspace load failed", error);
-    return NextResponse.json({ error: "Unable to load platform records." }, { status: 500 });
+    const code = typeof error === "object" && error !== null && "code" in error
+      ? String((error as { code?: unknown }).code)
+      : "";
+    let message = "The admin database request failed. Check the database connection and Prisma schema.";
+    if (code === "P1000") message = "Database login failed. The DATABASE_URL credentials are incorrect.";
+    else if (code === "P1001" || code === "P1002") message = "Cravely cannot reach the database. Check the DATABASE_URL host, port, and database availability.";
+    else if (code === "P2021") message = "The Cravely database tables are missing. Apply the latest Prisma schema to the production database.";
+    else if (code === "P2022") message = "The Cravely database is out of date. Apply the latest Prisma schema to the production database.";
+    else if (!process.env.DATABASE_URL) message = "DATABASE_URL is not configured for this deployment. Add the PostgreSQL connection string to the hosting environment.";
+    return NextResponse.json({ error: message, code: code || "ADMIN_DATABASE_ERROR" }, { status: 500 });
   }
 }
 
