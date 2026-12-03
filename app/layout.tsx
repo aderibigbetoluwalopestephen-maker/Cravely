@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title: "Cravely — Good food, closer to you",
   description: "Discover restaurants and get your favourite meals delivered across Ibadan.",
   applicationName: "Cravely",
-  icons: { icon: "/cravely-logo.svg", shortcut: "/cravely-logo.svg" }
+  icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" }
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
