@@ -31,8 +31,9 @@ export default function AdminWorkspace({ username }: { username: string }) {
     setError("");
     try {
       const response = await fetch("/api/admin/workspace", { cache: "no-store" });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Could not load admin records.");
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || `Admin request failed (${response.status}).`);
+      if (!result || !result.stats || !Array.isArray(result.restaurants)) throw new Error("The admin API returned incomplete data. Refresh the page or contact support.");
       setData(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load admin records.");
@@ -95,7 +96,7 @@ export default function AdminWorkspace({ username }: { username: string }) {
       </div>
     </aside>
     <main className="portal-main">
-      <header className="portal-topbar"><div><span className="portal-city">⌖ &nbsp;Ibadan, Nigeria</span><span className="demo-badge" style={{ background: "#e8f7ed", color: "#176b39" }}>DATABASE CONNECTED</span></div><div className="portal-top-right">Cravely Control Centre</div></header>
+      <header className="portal-topbar"><div><span className="portal-city">⌖ &nbsp;Ibadan, Nigeria</span><span className="demo-badge" style={{ background: data ? "#e8f7ed" : error ? "#fff0ed" : "#fff7e6", color: data ? "#176b39" : error ? "#a12b1f" : "#805400" }}>{data ? "DATABASE CONNECTED" : error ? "DATABASE ISSUE" : "CHECKING DATABASE…"}</span></div><div className="portal-top-right">Cravely Control Centre</div></header>
       <div className="portal-content">
         <div className="portal-heading"><div><div className="section-kicker">PLATFORM OPERATIONS</div><h1>{tab === "Overview" ? "Admin overview" : tab}</h1><p>Monitor and manage Cravely platform records.</p></div><button className="btn btn-outline" onClick={() => void load()} disabled={loading}>↻ Refresh data</button></div>
         {notice && <div className="success-note">{notice}</div>}
