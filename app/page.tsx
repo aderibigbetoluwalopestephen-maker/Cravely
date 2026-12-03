@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { demoRestaurants } from "../lib/demo-menu";
 import { addCartItem, cartCount, readCart } from "../lib/cart";
@@ -62,7 +63,7 @@ export default function Home() {
       <div className="announcement-bar"><span><FontAwesomeIcon icon={faWandMagicSparkles} /> Cravely is getting Ibadan ready for something delicious.</span><a href="#restaurants">Explore the food <FontAwesomeIcon icon={faArrowRight} /></a></div>
       <header className="site-header">
         <div className="container header-inner">
-          <a href="/" className="brand brand-logo-link" aria-label="Cravely home"><img src="/cravely-logo.svg" alt="Cravely — Crave it. Get it." className="brand-logo" /></a>
+          <Link href="/" className="brand brand-logo-link" aria-label="Cravely home"><img src="/cravely-logo.svg" alt="Cravely — Crave it. Get it." className="brand-logo" /></Link>
           <nav className="nav-links" aria-label="Main navigation">
             <a href="#restaurants">Discover</a><a href="#how-it-works">How it works</a><a href="#partner">For restaurants</a>
           </nav>
@@ -189,7 +190,7 @@ export default function Home() {
       <footer className="site-footer site-footer-new">
         <div className="container">
           <div className="footer-grid">
-            <div><a href="/" className="brand brand-logo-link" aria-label="Cravely home"><img src="/cravely-logo.svg" alt="Cravely — Crave it. Get it." className="brand-logo brand-logo-footer" /></a><p className="footer-copy">Good food, closer to you. Discover the best of your city, one delicious delivery at a time.</p></div>
+            <div><Link href="/" className="brand brand-logo-link" aria-label="Cravely home"><img src="/cravely-logo.svg" alt="Cravely — Crave it. Get it." className="brand-logo brand-logo-footer" /></Link><p className="footer-copy">Good food, closer to you. Discover the best of your city, one delicious delivery at a time.</p></div>
             <div><div className="footer-heading">Discover</div><div className="footer-links"><a href="#restaurants">Restaurants</a><a href="#restaurants">Food categories</a><a href="#how-it-works">How it works</a></div></div>
             <div><div className="footer-heading">Work with us</div><div className="footer-links"><a href="#partner">Restaurant partners</a><a href="mailto:riders@cravely.ng">Become a rider</a><a href="mailto:hello@cravely.ng">Contact us</a></div></div>
             <div><div className="footer-heading">Our home</div><div className="footer-links"><span>Ibadan, Oyo State</span><span>Nigeria</span><span>More cities coming soon</span></div></div>
