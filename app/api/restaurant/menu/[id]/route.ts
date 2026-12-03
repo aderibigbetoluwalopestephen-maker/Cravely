@@ -30,7 +30,7 @@ export async function PATCH(request: NextRequest, context: Context) {
   if (name.length < 2 || !Number.isFinite(price) || price <= 0 || price > 10000000) {
     return NextResponse.json({ error: "Enter a meal name and a valid price." }, { status: 400 });
   }
-  if (imageUrl && (!/^data:image\\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(imageUrl) || imageUrl.length > 1_000_000)) {
+  if (imageUrl && (!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(imageUrl) || imageUrl.length > 1_000_000)) {
     return NextResponse.json({ error: "Food photo must be a compressed image under 750KB." }, { status: 400 });
   }
   const slug = categoryName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "other";
