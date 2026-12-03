@@ -11,13 +11,13 @@ export async function GET() {
   const restaurant = await prisma.restaurant.findFirst({
     where: session.role === "ADMIN" ? {} : { ownerId: session.userId },
     orderBy: { createdAt: "desc" },
-    include: { menuItems: { include: { category: true }, orderBy: { createdAt: "desc" } }, orders: { where: { payment: { is: { status: "SUCCESSFUL" } } }, include: { customer: { select: { fullName: true, phone: true } }, items: true }, orderBy: { createdAt: "desc" }, take: 100 } }
+    include: { menuItems: { include: { category: true }, orderBy: { createdAt: "desc" } }, orders: { where: { payment: { is: { status: "SUCCESSFUL" } } }, include: { customer: { select: { fullName: true, phone: true } }, items: true, delivery: { include: { rider: { include: { user: { select: { fullName: true, phone: true } }, reviews: { select: { rating: true } } } } } } }, orderBy: { createdAt: "desc" }, take: 100 } }
   });
   if (!restaurant) return NextResponse.json({ error: "No restaurant is linked to this account." }, { status: 404 });
   return NextResponse.json({
     restaurant: { id: restaurant.id, name: restaurant.name, address: restaurant.address, image: restaurant.imageUrl, description: restaurant.description, status: restaurant.status, isOpen: restaurant.isOpen },
     menu: restaurant.menuItems.map(item => ({ id: item.id, name: item.name, description: item.description, category: item.category?.name || "Other", price: item.priceKobo / 100, image: item.imageUrl, available: item.isAvailable })),
-    orders: restaurant.orders.map(order => ({ id: order.id, orderNumber: order.orderNumber, status: order.status, total: order.totalKobo / 100, createdAt: order.createdAt, customer: order.customer.fullName, phone: order.customer.phone, items: order.items.map(item => ({ name: item.itemName, quantity: item.quantity })) }))
+    orders: restaurant.orders.map(order => ({ id: order.id, orderNumber: order.orderNumber, status: order.status, total: order.totalKobo / 100, createdAt: order.createdAt, customer: order.customer.fullName, phone: order.customer.phone, items: order.items.map(item => ({ name: item.itemName, quantity: item.quantity })), rider: order.delivery?.rider ? { name: order.delivery.rider.user.fullName, phone: order.delivery.rider.user.phone, rating: order.delivery.rider.reviews.length ? Number((order.delivery.rider.reviews.reduce((sum, review) => sum + review.rating, 0) / order.delivery.rider.reviews.length).toFixed(1)) : 0, reviewCount: order.delivery.rider.reviews.length } : null }))
   });
 }
 
