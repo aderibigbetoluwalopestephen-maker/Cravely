@@ -1,15 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
+import { OrderStatus } from "@prisma/client";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export const runtime = "nodejs";
 type Context = { params: Promise<{ id: string }> };
 
-const transitions: Record<string, readonly string[]> = {
+const transitions: Partial<Record<OrderStatus, readonly OrderStatus[]>> = {
   PENDING: ["ACCEPTED", "CANCELLED"],
   ACCEPTED: ["PREPARING", "CANCELLED"],
   PREPARING: ["READY_FOR_PICKUP", "CANCELLED"],
 };
+
+const allowedStatuses = new Set<OrderStatus>(Object.values(transitions).flat());
 
 export async function PATCH(request: NextRequest, context: Context) {
   const session = await getSession();
@@ -19,11 +22,12 @@ export async function PATCH(request: NextRequest, context: Context) {
 
   const { id } = await context.params;
   const body = await request.json();
-  const nextStatus = body.status;
+  const requestedStatus: unknown = body.status;
 
-  if (typeof nextStatus !== "string" || !Object.values(transitions).some((values) => values.includes(nextStatus))) {
+  if (typeof requestedStatus !== "string" || !allowedStatuses.has(requestedStatus as OrderStatus)) {
     return NextResponse.json({ error: "Invalid order status." }, { status: 400 });
   }
+  const nextStatus = requestedStatus as OrderStatus;
 
   const order = await prisma.order.findFirst({
     where: { id, restaurant: { ownerId: session.userId, status: "ACTIVE" } },
@@ -34,7 +38,7 @@ export async function PATCH(request: NextRequest, context: Context) {
     return NextResponse.json({ error: "Order not found." }, { status: 404 });
   }
 
-  const nextSteps = transitions[order.status] || [];
+  const nextSteps = transitions[order.status] ?? [];
   if (!nextSteps.includes(nextStatus)) {
     return NextResponse.json(
       { error: `An order in ${order.status.replaceAll("_", " ")} cannot be moved to ${nextStatus.replaceAll("_", " ")}.` },
