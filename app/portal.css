@@ -544,3 +544,41 @@
   .portal-nav button{flex-basis:86px;min-width:86px;font-size:9px}
   .portal-sidebar .logout-button{padding:6px 7px}
 }
+
+
+/* Mobile workspace navigation: compact header menu with a right-aligned dropdown. */
+.mobile-portal-menu-toggle{display:none}
+@media(max-width:700px){
+  .portal-sidebar{position:relative;z-index:100;overflow:visible}
+  .mobile-portal-menu-toggle{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:40px;padding:0 13px;border:1px solid #e8e2f0;border-radius:11px;
+    background:#fff;color:#51416f;font-size:11px;font-weight:800;white-space:nowrap;
+    box-shadow:0 3px 10px rgba(38,26,63,.05);cursor:pointer
+  }
+  .mobile-portal-menu-toggle span:first-child{font-size:19px;line-height:1}
+  .portal-sidebar .portal-nav{
+    display:none!important;position:absolute!important;top:calc(100% + 8px)!important;
+    right:12px!important;left:auto!important;bottom:auto!important;
+    width:min(300px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px);
+    min-height:0!important;height:auto!important;max-height:min(70vh,520px);
+    padding:9px!important;margin:0!important;flex-direction:column!important;
+    align-items:stretch!important;justify-content:flex-start!important;gap:3px!important;
+    overflow-y:auto!important;overflow-x:hidden!important;
+    background:rgba(255,255,255,.99)!important;border:1px solid #e9e3f0!important;
+    border-radius:15px!important;box-shadow:0 18px 45px rgba(38,26,63,.18)!important;
+    backdrop-filter:blur(18px);z-index:10000!important
+  }
+  .portal-sidebar .portal-nav.mobile-open{display:flex!important}
+  .portal-sidebar .portal-nav button{
+    width:100%;min-width:0;min-height:43px;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:flex-start;
+    padding:11px 13px;border-radius:9px;text-align:left;
+    font-size:12px;white-space:normal
+  }
+  .portal-sidebar .portal-nav button.selected{background:#f0eaff;color:#5637a2}
+  .mobile-portal-menu-toggle:focus-visible,.portal-nav button:focus-visible{
+    outline:3px solid rgba(101,66,200,.28);outline-offset:2px
+  }
+}
+@media(min-width:701px){.mobile-portal-menu-toggle{display:none!important}}
