@@ -11,6 +11,7 @@ type Tab = "Overview" | "Orders" | "Menu" | "Availability" | "Sales";
 const money = (value: number) => "₦" + value.toLocaleString("en-NG", { maximumFractionDigits: 2 });
 
 export default function RestaurantWorkspace({ username }: { username: string }) {
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [tab, setTab] = useState<Tab>("Overview");
   const [data, setData] = useState<Workspace | null>(null);
   const [loading, setLoading] = useState(true);
@@ -104,7 +105,8 @@ export default function RestaurantWorkspace({ username }: { username: string }) 
     <aside className="portal-sidebar">
       <Link href="/" className="brand brand-logo-link">Cravely</Link>
       <div className="portal-label">RESTAURANT PORTAL</div>
-      <nav className="portal-nav">{(["Overview", "Orders", "Menu", "Availability", "Sales"] as Tab[]).map(item => <button key={item} className={tab === item ? "selected" : ""} onClick={() => setTab(item)}>{item}</button>)}</nav>
+      <button className="mobile-portal-menu-toggle" type="button" aria-label={mobileNavOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileNavOpen} aria-controls="restaurant-mobile-navigation" onClick={() => setMobileNavOpen(open => !open)}><span aria-hidden="true">{mobileNavOpen ? "×" : "☰"}</span><span>Menu</span></button>
+      <nav id="restaurant-mobile-navigation" aria-label="Workspace navigation" className={`portal-nav${mobileNavOpen ? " mobile-open" : ""}`}>{(["Overview", "Orders", "Menu", "Availability", "Sales"] as Tab[]).map(item => <button key={item} className={tab === item ? "selected" : ""} onClick={() => { setTab(item); setMobileNavOpen(false); }}>{item}</button>)}</nav>
       <div className="sidebar-bottom"><div className="user-chip"><span className="avatar">{username.slice(0,1).toUpperCase()}</span><div><strong>{username}</strong><small>restaurant owner</small></div></div><button className="logout-button" onClick={logout}>↗ &nbsp;Sign out</button></div>
     </aside>
     <main className="portal-main">
