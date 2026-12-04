@@ -96,6 +96,7 @@ export default function AdminWorkspace({ username }: { username: string }) {
         <button className="logout-button" onClick={logout}>↗ &nbsp;Sign out</button>
       </div></div>
     </aside>
+    <nav className="portal-bottom-nav" aria-label="Main navigation">{nav.map((item, index) => <button key={item} className={tab === item ? "selected" : ""} aria-current={tab === item ? "page" : undefined} onClick={() => { setTab(item); setMobileNavOpen(false); }}><span className="bottom-nav-icon" aria-hidden="true">{["⌂","▣","♙","♧","▤","₦"][index % 6]}</span><span>{item}</span></button>)}</nav>
     <main className="portal-main">
       <header className="portal-topbar"><div><span className="portal-city">⌖ &nbsp;Ibadan, Nigeria</span><span className="demo-badge" style={{ background: data ? "#e8f7ed" : error ? "#fff0ed" : "#fff7e6", color: data ? "#176b39" : error ? "#a12b1f" : "#805400" }}>{data ? "DATABASE CONNECTED" : error ? "DATABASE ISSUE" : "CHECKING DATABASE…"}</span></div><div className="portal-top-right">Cravely Control Centre</div></header>
       <div className="portal-content">
