@@ -632,3 +632,72 @@
   }
 }
 @media(min-width:701px){.portal-menu-panel{display:contents!important}}
+
+/* Reliable mobile workspace navigation layout */
+@media(max-width:700px){
+  .portal-shell{grid-template-columns:minmax(0,1fr)!important}
+  .portal-sidebar{
+    position:relative!important;top:auto!important;z-index:1000!important;
+    display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+    grid-template-rows:auto auto!important;align-items:center!important;
+    justify-content:initial!important;gap:0 12px!important;
+    width:100%!important;height:auto!important;min-height:0!important;
+    padding:14px 16px!important;overflow:visible!important;
+  }
+  .portal-sidebar>.brand{grid-column:1;grid-row:1;justify-self:start}
+  .portal-sidebar>.portal-label{grid-column:1;grid-row:2;margin:5px 8px 0!important}
+  .portal-sidebar>.mobile-portal-menu-toggle{
+    grid-column:2;grid-row:1 / span 2;justify-self:end;align-self:center;
+    display:inline-flex!important;align-items:center;justify-content:center;
+    gap:8px;min-height:42px;padding:0 14px!important;margin:0!important;
+    border:1px solid #e8e1d9!important;border-radius:10px!important;
+    background:#fff!important;color:#302a35!important;
+    font-size:12px!important;font-weight:750!important;cursor:pointer!important;
+    visibility:visible!important;opacity:1!important;position:relative!important;
+    z-index:1002!important;
+  }
+  .portal-menu-panel{
+    display:none!important;position:absolute!important;
+    top:calc(100% + 7px)!important;right:12px!important;left:auto!important;
+    width:min(310px,calc(100vw - 24px))!important;
+    max-width:calc(100vw - 24px)!important;max-height:75vh!important;
+    overflow-y:auto!important;flex-direction:column!important;
+    align-items:stretch!important;gap:8px!important;
+    padding:10px!important;background:#fff!important;
+    border:1px solid #e9e3f0!important;border-radius:14px!important;
+    box-shadow:0 16px 40px rgba(38,26,63,.2)!important;
+    z-index:1001!important;
+  }
+  .portal-menu-panel.mobile-open{display:flex!important}
+  .portal-sidebar .portal-menu-panel .portal-nav{
+    display:flex!important;flex-direction:column!important;
+    width:100%!important;max-height:none!important;overflow:visible!important;
+    gap:3px!important;margin:0!important;padding:0!important;
+    position:static!important;background:transparent!important;
+    border:0!important;box-shadow:none!important;
+  }
+  .portal-sidebar .portal-menu-panel .portal-nav button{
+    display:flex!important;width:100%!important;min-height:44px!important;
+    align-items:center!important;text-align:left!important;
+    padding:11px 13px!important;border-radius:9px!important;
+    white-space:normal!important;cursor:pointer!important;
+  }
+  .portal-sidebar .portal-menu-panel .sidebar-bottom{
+    display:flex!important;flex-direction:column!important;
+    align-items:stretch!important;gap:9px!important;
+    margin:7px 0 0!important;padding:12px 3px 2px!important;
+    border-top:1px solid #eee9f5!important;
+  }
+  .portal-sidebar .portal-menu-panel .user-chip{
+    display:flex!important;align-items:center!important;
+    padding:3px 5px!important;border:0!important;
+  }
+  .portal-sidebar .portal-menu-panel .logout-button{
+    display:block!important;width:100%!important;min-height:43px!important;
+    text-align:left!important;
+  }
+}
+@media(min-width:701px){
+  .mobile-portal-menu-toggle{display:none!important}
+  .portal-menu-panel{display:contents!important}
+}
