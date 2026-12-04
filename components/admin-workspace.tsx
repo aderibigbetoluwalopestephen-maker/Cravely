@@ -17,6 +17,7 @@ const money = (amount: number) => "₦" + amount.toLocaleString("en-NG", { maxim
 const date = (value: string) => new Date(value).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" });
 
 export default function AdminWorkspace({ username }: { username: string }) {
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [tab, setTab] = useState<Tab>("Overview");
   const [data, setData] = useState<Data | null>(null);
   const [loading, setLoading] = useState(true);
@@ -89,7 +90,8 @@ export default function AdminWorkspace({ username }: { username: string }) {
     <aside className="portal-sidebar">
       <Link href="/" className="brand brand-logo-link" aria-label="Cravely home"><span className="portal-wordmark">Cravely</span></Link>
       <div className="portal-label">SUPER ADMINISTRATION</div>
-      <nav className="portal-nav">{nav.map(item => <button key={item} className={tab === item ? "selected" : ""} onClick={() => setTab(item)}>{item}</button>)}</nav>
+      <button className="mobile-portal-menu-toggle" type="button" aria-label={mobileNavOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileNavOpen} aria-controls="admin-mobile-navigation" onClick={() => setMobileNavOpen(open => !open)}><span aria-hidden="true">{mobileNavOpen ? "×" : "☰"}</span><span>Menu</span></button>
+      <nav id="admin-mobile-navigation" aria-label="Workspace navigation" className={`portal-nav${mobileNavOpen ? " mobile-open" : ""}`}>{nav.map(item => <button key={item} className={tab === item ? "selected" : ""} onClick={() => { setTab(item); setMobileNavOpen(false); }}>{item}</button>)}</nav>
       <div className="sidebar-bottom">
         <div className="user-chip"><span className="avatar">{username.slice(0, 1).toUpperCase()}</span><div><strong>{username}</strong><small>Super Admin</small></div></div>
         <button className="logout-button" onClick={logout}>↗ &nbsp;Sign out</button>
