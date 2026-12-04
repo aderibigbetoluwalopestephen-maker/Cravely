@@ -45,6 +45,7 @@ const roleDetails: Record<Role, { title: string; subtitle: string; links: string
 
 export default function PortalDashboard({ role, username }: Props) {
   const details = roleDetails[role];
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [cartLines, setCartLines] = useState<CartLine[]>([]);
   const [liveRestaurants, setLiveRestaurants] = useState<LiveRestaurant[]>([]);
   const [restaurantsLoading, setRestaurantsLoading] = useState(false);
@@ -256,7 +257,8 @@ export default function PortalDashboard({ role, username }: Props) {
     <aside className="portal-sidebar">
       <Link href="/" className="brand brand-logo-link" aria-label="Cravely home"><span className="portal-wordmark">Cravely</span></Link>
       <div className="portal-label">{role === "ADMIN" ? "ADMINISTRATION" : role + " PORTAL"}</div>
-      <nav className="portal-nav">{details.links.map(link => <button key={link} className={activeTab === link ? "selected" : ""} onClick={() => setActiveTab(link)}>{link}</button>)}</nav>
+      <button className="mobile-portal-menu-toggle" type="button" aria-label={mobileNavOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileNavOpen} aria-controls="portal-mobile-navigation" onClick={() => setMobileNavOpen(open => !open)}><span aria-hidden="true">{mobileNavOpen ? "×" : "☰"}</span><span>Menu</span></button>
+      <nav id="portal-mobile-navigation" aria-label="Workspace navigation" className={`portal-nav${mobileNavOpen ? " mobile-open" : ""}`}>{details.links.map(link => <button key={link} className={activeTab === link ? "selected" : ""} onClick={() => { setActiveTab(link); setMobileNavOpen(false); }}>{link}</button>)}</nav>
       <div className="sidebar-bottom"><div className="user-chip"><span className="avatar">{username.slice(0,1).toUpperCase()}</span><div><strong>{username}</strong><small>{role.toLowerCase()}</small></div></div><button className="logout-button" onClick={logout}>↗ &nbsp;Sign out</button></div>
     </aside>
     <main className="portal-main">
