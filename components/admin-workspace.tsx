@@ -90,12 +90,11 @@ export default function AdminWorkspace({ username }: { username: string }) {
     <aside className="portal-sidebar">
       <Link href="/" className="brand brand-logo-link" aria-label="Cravely home"><span className="portal-wordmark">Cravely</span></Link>
       <div className="portal-label">SUPER ADMINISTRATION</div>
-      <button className="mobile-portal-menu-toggle" type="button" aria-label={mobileNavOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileNavOpen} aria-controls="admin-mobile-navigation" onClick={() => setMobileNavOpen(open => !open)}><span aria-hidden="true">{mobileNavOpen ? "×" : "☰"}</span><span>Menu</span></button>
-      <nav id="admin-mobile-navigation" aria-label="Workspace navigation" className={`portal-nav${mobileNavOpen ? " mobile-open" : ""}`}>{nav.map(item => <button key={item} className={tab === item ? "selected" : ""} onClick={() => { setTab(item); setMobileNavOpen(false); }}>{item}</button>)}</nav>
-      <div className="sidebar-bottom">
+      <button className="mobile-portal-menu-toggle" type="button" aria-label={mobileNavOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileNavOpen} aria-controls="admin-mobile-navigation-panel" onClick={() => setMobileNavOpen(open => !open)}><span aria-hidden="true">{mobileNavOpen ? "×" : "☰"}</span><span>Menu</span></button>
+      <div id="admin-mobile-navigation-panel" className={`portal-menu-panel${mobileNavOpen ? " mobile-open" : ""}`}><nav id="admin-mobile-navigation" aria-label="Workspace navigation" className={`portal-nav${mobileNavOpen ? " mobile-open" : ""}`}>{nav.map(item => <button key={item} className={tab === item ? "selected" : ""} onClick={() => { setTab(item); setMobileNavOpen(false); }}>{item}</button>)}</nav><div className="sidebar-bottom">
         <div className="user-chip"><span className="avatar">{username.slice(0, 1).toUpperCase()}</span><div><strong>{username}</strong><small>Super Admin</small></div></div>
         <button className="logout-button" onClick={logout}>↗ &nbsp;Sign out</button>
-      </div>
+      </div></div>
     </aside>
     <main className="portal-main">
       <header className="portal-topbar"><div><span className="portal-city">⌖ &nbsp;Ibadan, Nigeria</span><span className="demo-badge" style={{ background: data ? "#e8f7ed" : error ? "#fff0ed" : "#fff7e6", color: data ? "#176b39" : error ? "#a12b1f" : "#805400" }}>{data ? "DATABASE CONNECTED" : error ? "DATABASE ISSUE" : "CHECKING DATABASE…"}</span></div><div className="portal-top-right">Cravely Control Centre</div></header>
