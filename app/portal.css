@@ -701,3 +701,35 @@
   .mobile-portal-menu-toggle{display:none!important}
   .portal-menu-panel{display:contents!important}
 }
+
+
+/* Fixed mobile bottom navigation for all workspace roles */
+.portal-bottom-nav{display:none}
+@media(max-width:700px){
+  .portal-bottom-nav{
+    position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
+    z-index:12000!important;display:flex!important;align-items:stretch!important;justify-content:flex-start!important;
+    gap:3px!important;width:100%!important;min-height:66px!important;
+    padding:7px 7px calc(7px + env(safe-area-inset-bottom))!important;
+    overflow-x:auto!important;overflow-y:hidden!important;
+    background:rgba(255,255,255,.98)!important;border-top:1px solid #e9e4ef!important;
+    box-shadow:0 -7px 24px rgba(38,26,63,.10)!important;
+    backdrop-filter:blur(18px)!important;-webkit-overflow-scrolling:touch!important;
+    scrollbar-width:none!important;
+  }
+  .portal-bottom-nav::-webkit-scrollbar{display:none!important}
+  .portal-bottom-nav button{
+    flex:1 0 76px!important;min-width:76px!important;min-height:50px!important;
+    display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+    gap:3px!important;padding:5px 4px!important;margin:0!important;border:0!important;border-radius:10px!important;
+    background:transparent!important;color:#756e7e!important;font-size:9px!important;font-weight:750!important;
+    line-height:1.15!important;white-space:nowrap!important;cursor:pointer!important;
+  }
+  .portal-bottom-nav button.selected{background:#f0eaff!important;color:#5637a2!important}
+  .portal-bottom-nav .bottom-nav-icon{display:block!important;font-size:19px!important;line-height:1!important;font-weight:600!important}
+  .portal-content{padding-bottom:calc(105px + env(safe-area-inset-bottom))!important}
+  /* Keep the top-right menu for account details and sign out; navigation lives below. */
+  .portal-menu-panel .portal-nav{display:none!important}
+  .portal-menu-panel{gap:0!important}
+}
+@media(min-width:701px){.portal-bottom-nav{display:none!important}}
