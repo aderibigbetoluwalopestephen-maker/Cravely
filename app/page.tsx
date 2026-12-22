@@ -22,16 +22,8 @@ const categories = [
   { name: "Drinks", icon: faGlassWater, count: "Cool refreshment" }
 ];
 
-const restaurantSlugs = ["the-native-pot","rice-republic","grill-district","bun-and-beyond","mamas-kitchen","sip-society"];
+type LiveRestaurant = { id: string; slug: string; name: string; description: string | null; address: string; image: string | null; menu: { id: string; name: string; category: string; price: number; image: string | null }[] };
 
-const restaurants = [
-  { id: 1, name: "The Native Pot", type: "Local dishes", cuisine: "Nigerian · Soups · Swallow", rating: "4.8", time: "25–35 min", fee: "₦700 delivery", image: "https://images.unsplash.com/photo-1547592180-85f173990554?w=900&q=85", tags: ["Popular", "Local favourite"] },
-  { id: 2, name: "Rice Republic", type: "Rice & sides", cuisine: "Jollof · Fried rice · Proteins", rating: "4.7", time: "20–30 min", fee: "₦600 delivery", image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=900&q=85", tags: ["Bestseller"] },
-  { id: 3, name: "Grill District", type: "Grills", cuisine: "Grills · Chicken · Barbecue", rating: "4.9", time: "30–40 min", fee: "₦800 delivery", image: "https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?w=900&q=85", tags: ["Top rated"] },
-  { id: 4, name: "Bun & Beyond", type: "Fast food", cuisine: "Burgers · Sandwiches · Fries", rating: "4.6", time: "20–30 min", fee: "₦650 delivery", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=900&q=85", tags: ["Quick bites"] },
-  { id: 5, name: "Mama's Kitchen", type: "Local dishes", cuisine: "Amala · Ewedu · Gbegiri", rating: "4.9", time: "25–40 min", fee: "₦500 delivery", image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=900&q=85", tags: ["Ibadan pick"] },
-  { id: 6, name: "Sip Society", type: "Drinks", cuisine: "Smoothies · Juices · Drinks", rating: "4.5", time: "15–25 min", fee: "₦500 delivery", image: "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=900&q=85", tags: ["Fresh daily"] }
-];
 
 export default function Home() {
   const [activeCategory, setActiveCategory] = useState("All");
@@ -39,6 +31,9 @@ export default function Home() {
   const [sortBy, setSortBy] = useState("recommended");
   const [basketCount, setBasketCount] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [restaurants, setRestaurants] = useState<LiveRestaurant[]>([]);
+  const [restaurantsLoading, setRestaurantsLoading] = useState(true);
+  const [restaurantsError, setRestaurantsError] = useState("");
   const [featuredMeals, setFeaturedMeals] = useState<FeaturedMeal[]>([]);
   const [featuredMealsLoading, setFeaturedMealsLoading] = useState(true);
   useEffect(() => {
@@ -46,6 +41,19 @@ export default function Home() {
     refresh();
     window.addEventListener("cravely-cart-updated", refresh);
     return () => window.removeEventListener("cravely-cart-updated", refresh);
+  }, []);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/customer/restaurants", { cache: "no-store" })
+      .then(async response => {
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Unable to load restaurants.");
+        return result.restaurants as LiveRestaurant[];
+      })
+      .then(items => { if (active) { setRestaurants(Array.isArray(items) ? items : []); setRestaurantsError(""); } })
+      .catch(error => { if (active) setRestaurantsError(error instanceof Error ? error.message : "Unable to load restaurants."); })
+      .finally(() => { if (active) setRestaurantsLoading(false); });
+    return () => { active = false; };
   }, []);
   useEffect(() => {
     let active = true;
@@ -63,11 +71,11 @@ export default function Home() {
   const filteredRestaurants = useMemo(() => {
     const query = search.trim().toLowerCase();
     const matches = restaurants.filter((restaurant) => {
-      const matchesCategory = activeCategory === "All" || restaurant.type === activeCategory;
-      const matchesSearch = !query || [restaurant.name, restaurant.type, restaurant.cuisine].some((value) => value.toLowerCase().includes(query));
+      const matchesCategory = activeCategory === "All" || restaurant.menu.some(item => item.category === activeCategory);
+      const matchesSearch = !query || [restaurant.name, restaurant.address, restaurant.description || "", ...restaurant.menu.map(item => item.name)].some((value) => value.toLowerCase().includes(query));
       return matchesCategory && matchesSearch;
     });
-    if (sortBy === "rating") return [...matches].sort((a, b) => Number(b.rating) - Number(a.rating));
+    if (sortBy === "name") return [...matches].sort((a, b) => a.name.localeCompare(b.name));
     return matches;
   }, [activeCategory, search, sortBy]);
 
@@ -163,28 +171,26 @@ export default function Home() {
               {!featuredMealsLoading && featuredMeals.length === 0 && <div className="empty-state">No meals have been posted by restaurants yet. Check back when our restaurant partners publish their menus.</div>}
               {featuredMealsLoading && <div className="empty-state">Loading meals from Cravely restaurants…</div>}
             </div>
-            <p className="demo-disclaimer">Meals shown here are posted by active restaurants on Cravely. New menu uploads appear automatically.</p>
           </div>
         </section>
 
         <section className="section restaurant-section" id="restaurant-list">
           <div className="container">
             <div className="section-head restaurant-section-head">
-              <div><div className="section-kicker">GOOD FOOD IS NEVER FAR</div><h2>Find your next favourite.</h2><p className="section-sub">Explore our restaurant previews and sample menus.</p></div>
-              <label className="sort-control"><FontAwesomeIcon icon={faSliders} /><select aria-label="Sort restaurants" value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="recommended">Recommended</option><option value="rating">Top rated</option></select></label>
+              <div><div className="section-kicker">GOOD FOOD IS NEVER FAR</div><h2>Find your next favourite.</h2><p className="section-sub">Browse restaurants currently accepting orders in Ibadan.</p></div>
+              <label className="sort-control"><FontAwesomeIcon icon={faSliders} /><select aria-label="Sort restaurants" value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="recommended">Recently added</option><option value="name">Name A–Z</option></select></label>
             </div>
             <div className="restaurant-grid restaurant-grid-new">
-              {filteredRestaurants.length ? filteredRestaurants.map((restaurant) => <a href={"/restaurant/" + restaurantSlugs[restaurant.id - 1]} className="restaurant-card restaurant-card-new" key={restaurant.id} aria-label={"View " + restaurant.name + " menu"}>
-                <div className="restaurant-image-wrap"><img className="restaurant-photo" src={restaurant.image} alt={restaurant.name} loading="lazy" /><span className="restaurant-open-label">Coming soon</span></div>
+              {restaurantsLoading ? <div className="empty-state">Loading restaurants…</div> : restaurantsError ? <div className="empty-state">{restaurantsError}</div> : filteredRestaurants.length ? filteredRestaurants.map((restaurant) => <a href={"/restaurant/" + restaurant.slug} className="restaurant-card restaurant-card-new" key={restaurant.id} aria-label={"View " + restaurant.name + " menu"}>
+                <div className="restaurant-image-wrap">{restaurant.image ? <img className="restaurant-photo" src={restaurant.image} alt={restaurant.name} loading="lazy" /> : <div className="restaurant-photo restaurant-photo-placeholder" />}<span className="restaurant-open-label">Accepting orders</span></div>
                 <div className="restaurant-info">
-                  <div className="restaurant-title-row"><h3>{restaurant.name}</h3><span className="rating"><FontAwesomeIcon icon={faStar} /> {restaurant.rating}</span></div>
-                  <div className="restaurant-cuisine">{restaurant.cuisine}</div>
-                  <div className="restaurant-meta restaurant-meta-new"><span><FontAwesomeIcon icon={faClock} /> {restaurant.time}</span><span><FontAwesomeIcon icon={faMotorcycle} /> {restaurant.fee}</span></div>
-                  <div className="tag-row">{restaurant.tags.map((tag) => <span className="tag" key={tag}>{tag}</span>)}</div>
+                  <div className="restaurant-title-row"><h3>{restaurant.name}</h3></div>
+                  <div className="restaurant-cuisine">{Array.from(new Set(restaurant.menu.map(item => item.category))).join(" · ") || "Restaurant"}</div>
+                  <div className="restaurant-meta restaurant-meta-new"><span>{restaurant.menu.length} available menu items</span></div>
+                  <div className="tag-row"><span className="tag">{restaurant.address}</span></div>
                 </div>
-              </a>) : <div className="empty-state">No matches yet. Try another search or category.</div>}
+              </a>) : <div className="empty-state">No restaurants are accepting orders in Ibadan right now. Please check back soon.</div>}
             </div>
-            <p className="demo-disclaimer">Restaurant names, ratings, delivery times and fees shown here are illustrative preview content, not confirmed live listings.</p>
           </div>
         </section>
 
