@@ -645,3 +645,144 @@ body{background:#fffdfb}
 .auth-wordmark{color:#292333;font-size:27px}
 .portal-wordmark{color:#252332;font-size:25px}
 .auth-logo-link{background:transparent;box-shadow:none;padding:0}
+
+
+/* User-selectable dark appearance */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f4f0ea;
+  --muted: #b7aea5;
+  --cream: #171513;
+  --line: #39332e;
+  background: #171513;
+}
+:root[data-theme="dark"] body {
+  background: #171513 !important;
+  color: #f4f0ea !important;
+}
+:root[data-theme="dark"] .site-header,
+:root[data-theme="dark"] .auth-site-header,
+:root[data-theme="dark"] .portal-sidebar,
+:root[data-theme="dark"] .auth-panel,
+:root[data-theme="dark"] .auth-shell,
+:root[data-theme="dark"] .portal-main,
+:root[data-theme="dark"] .portal-content,
+:root[data-theme="dark"] .ordering-page,
+:root[data-theme="dark"] .order-topbar,
+:root[data-theme="dark"] .cart-page,
+:root[data-theme="dark"] .checkout-page {
+  background: #201d1a !important;
+  color: #f4f0ea !important;
+}
+:root[data-theme="dark"] .site-header { border-color: #39332e; }
+:root[data-theme="dark"] .announcement-bar,
+:root[data-theme="dark"] .benefit-strip,
+:root[data-theme="dark"] .section,
+:root[data-theme="dark"] .discover-section,
+:root[data-theme="dark"] .popular-meals-section,
+:root[data-theme="dark"] .restaurant-section {
+  background-color: #171513;
+  color: #f4f0ea;
+}
+:root[data-theme="dark"] .location-pill,
+:root[data-theme="dark"] .search-box,
+:root[data-theme="dark"] .category-card,
+:root[data-theme="dark"] .restaurant-card,
+:root[data-theme="dark"] .popular-meal-card,
+:root[data-theme="dark"] .meal-card,
+:root[data-theme="dark"] .module-card,
+:root[data-theme="dark"] .portal-placeholder,
+:root[data-theme="dark"] .order-list,
+:root[data-theme="dark"] .delivery-card,
+:root[data-theme="dark"] .checkout-strip,
+:root[data-theme="dark"] .stat-card,
+:root[data-theme="dark"] .auth-card,
+:root[data-theme="dark"] .auth-form-side,
+:root[data-theme="dark"] .menu-item-card,
+:root[data-theme="dark"] .cart-card,
+:root[data-theme="dark"] .address-card,
+:root[data-theme="dark"] .rider-create-form,
+:root[data-theme="dark"] .rider-management-card {
+  background: #292521 !important;
+  color: #f4f0ea !important;
+  border-color: #403932 !important;
+}
+:root[data-theme="dark"] .portal-nav button,
+:root[data-theme="dark"] .nav-links,
+:root[data-theme="dark"] .portal-sidebar,
+:root[data-theme="dark"] .portal-main,
+:root[data-theme="dark"] .portal-content,
+:root[data-theme="dark"] .restaurant-info,
+:root[data-theme="dark"] .popular-meal-info,
+:root[data-theme="dark"] .menu-item-body,
+:root[data-theme="dark"] .order-row,
+:root[data-theme="dark"] .section h2,
+:root[data-theme="dark"] .section-head,
+:root[data-theme="dark"] .auth-card h2,
+:root[data-theme="dark"] label,
+:root[data-theme="dark"] .brand-wordmark,
+:root[data-theme="dark"] .portal-wordmark,
+:root[data-theme="dark"] .auth-wordmark {
+  color: #f4f0ea;
+}
+:root[data-theme="dark"] p,
+:root[data-theme="dark"] small,
+:root[data-theme="dark"] .section-sub,
+:root[data-theme="dark"] .portal-hint,
+:root[data-theme="dark"] .portal-label {
+  color: #b7aea5;
+}
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+  color: #f4f0ea !important;
+  background: #201d1a !important;
+  border-color: #51483f !important;
+}
+:root[data-theme="dark"] .btn-outline,
+:root[data-theme="dark"] .portal-nav button.active {
+  background: #39312b !important;
+  color: #f4f0ea !important;
+  border-color: #625344 !important;
+}
+:root[data-theme="dark"] .portal-nav button:hover,
+:root[data-theme="dark"] .category-card:hover,
+:root[data-theme="dark"] .category-card.active {
+  background: #3a3028 !important;
+}
+:root[data-theme="dark"] .auth-story { background: #11100f !important; }
+:root[data-theme="dark"] .auth-form input { background: #201d1a !important; color: #f4f0ea !important; }
+:root[data-theme="dark"] .menu-item-title h3,
+:root[data-theme="dark"] .restaurant-title-row h3,
+:root[data-theme="dark"] .stat-card strong,
+:root[data-theme="dark"] .order-row strong { color: #f4f0ea; }
+:root[data-theme="dark"] .cravely-theme-toggle {
+  background: #292521;
+  color: #fff;
+  border-color: #554a40;
+  box-shadow: 0 8px 28px rgba(0,0,0,.4);
+}
+.cravely-theme-toggle {
+  position: fixed;
+  z-index: 1000;
+  right: 20px;
+  bottom: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 15px;
+  border: 1px solid #e8e0d7;
+  border-radius: 999px;
+  background: #fff;
+  color: #29231f;
+  box-shadow: 0 8px 28px rgba(35,25,15,.16);
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.cravely-theme-toggle span:first-child { font-size: 17px; line-height: 1; }
+.cravely-theme-toggle:focus-visible { outline: 3px solid #9879ed; outline-offset: 3px; }
+@media(max-width:600px) {
+  .cravely-theme-toggle { right: 12px; bottom: 12px; min-height: 42px; padding: 0 13px; }
+}
