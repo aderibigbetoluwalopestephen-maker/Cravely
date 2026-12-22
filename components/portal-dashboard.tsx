@@ -316,7 +316,7 @@ export default function PortalDashboard({ role, username }: Props) {
         {role === "RESTAURANT" && <>
           {activeTab === "Overview" && <>
             <div className="delivery-card restaurant-live-card"><div><span className="section-kicker">RESTAURANT STATUS</span><h3>{restaurantOpen ? "You are accepting orders" : "Your restaurant is paused"}</h3><p>{restaurantOpen ? "Customers can see your menu and place orders." : "Your restaurant is currently unavailable to customers."}</p></div><button className={restaurantOpen ? "btn btn-outline" : "btn"} onClick={() => { setRestaurantOpen(v => !v); setNotice("Restaurant availability updated."); }}>{restaurantOpen ? "Pause orders" : "Start accepting orders"}</button></div>
-            <div className="stats-grid">{[["Today's orders","3"],["Preparing",String(orderStates.filter(s=>s==="Preparing").length)],["Completed",String(orderStates.filter(s=>s==="Completed").length)],["Today's sales","₦14,800"]].map(([a,b])=><div className="stat-card" key={a}><span>{a}</span><strong>{b}</strong><small>Live order activity</small></div>)}</div>
+            <div className="stats-grid">{[["Today's orders",String(orderStates.length)],["Preparing",String(orderStates.filter(s=>s==="Preparing").length)],["Completed",String(orderStates.filter(s=>s==="Completed").length)],["Today's sales","₦0"]].map(([a,b])=><div className="stat-card" key={a}><span>{a}</span><strong>{b}</strong><small>Live order activity</small></div>)}</div>
             <div className="portal-section-title"><h2>Recent orders</h2><button className="text-action" onClick={()=>setActiveTab("Orders")}>View all orders →</button></div>
             <div className="order-list">{orderStates.slice(0,2).map((state,i)=><div className="order-row" key={i}><div><strong>CRV-100{i+1}</strong><span>{["Jollof rice · 2 items","Chicken wrap · 1 item"][i]}</span></div><span className="order-status">{state}</span><button className="small-link" onClick={()=>setActiveTab("Orders")}>Manage</button></div>)}</div>
           </>}
@@ -338,7 +338,7 @@ export default function PortalDashboard({ role, username }: Props) {
           </>}
           {activeTab === "Availability" && <div className="portal-placeholder"><div className="placeholder-icon">◷</div><h2>Restaurant availability</h2><p>Control whether customers can place orders from your restaurant.</p><button className={restaurantOpen?"btn btn-outline":"btn"} onClick={()=>{setRestaurantOpen(v=>!v);setNotice("Restaurant availability updated.");}}>{restaurantOpen?"Pause incoming orders":"Resume incoming orders"}</button></div>}
           {activeTab === "Sales" && <>
-            <div className="stats-grid">{[["Gross sales","₦19,300"],["Delivery fees","₦1,800"],["Completed orders","0"],["Average order","₦6,433"]].map(([a,b])=><div className="stat-card" key={a}><span>{a}</span><strong>{b}</strong><small>Live sales data</small></div>)}</div>
+            <div className="stats-grid">{[["Gross sales","₦0"],["Delivery fees","₦0"],["Completed orders","0"],["Average order","₦0"]].map(([a,b])=><div className="stat-card" key={a}><span>{a}</span><strong>{b}</strong><small>Live sales data</small></div>)}</div>
             <div className="portal-placeholder compact"><h2>Sales summary</h2><p>Your real sales, payouts, commissions and downloadable reports will appear here after payment and database integration.</p></div>
           </>}
         </>}
