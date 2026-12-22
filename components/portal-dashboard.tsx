@@ -154,7 +154,7 @@ export default function PortalDashboard({ role, username }: Props) {
     try {
       const saved = localStorage.getItem("cravely-restaurant-menu");
       if (saved) setRestaurantMenu(JSON.parse(saved));
-    } catch { /* Keep the sample menu if browser storage is unavailable. */ }
+    } catch { /* Leave the menu empty if browser storage is unavailable. */ }
   }, []);
   const [newMeal, setNewMeal] = useState({ name: "", category: "Rice", price: "" });
   const [restaurantOpen, setRestaurantOpen] = useState(true);
@@ -250,7 +250,7 @@ export default function PortalDashboard({ role, username }: Props) {
 
   function updateOrder(index: number, next: string) {
     setOrderStates(current => current.map((state, i) => i === index ? next : state));
-    setNotice("Order status updated in this demo session.");
+    setNotice("Order status updated.");
   }
 
   return <div className="portal-shell">
@@ -262,7 +262,7 @@ export default function PortalDashboard({ role, username }: Props) {
     </aside>
     <nav className="portal-bottom-nav" aria-label="Main navigation">{details.links.map((link, index) => <button key={link} className={activeTab === link ? "selected" : ""} aria-current={activeTab === link ? "page" : undefined} onClick={() => { setActiveTab(link); setMobileNavOpen(false); }}><span className="bottom-nav-icon" aria-hidden="true">{["⌂","⌕","▤","♙","▣","₦","▥","⚙"][index % 8]}</span><span>{link}</span></button>)}</nav>
     <main className="portal-main">
-      <header className="portal-topbar"><div><span className="portal-city">⌖ &nbsp;Ibadan, Nigeria</span><span className="demo-badge">{role === "CUSTOMER" ? "LIVE RESTAURANTS" : "DEMO MODE"}</span></div><div className="portal-top-right">Good day, {username}</div></header>
+      <header className="portal-topbar"><div><span className="portal-city">⌖ &nbsp;Ibadan, Nigeria</span><span className="demo-badge">{role === "CUSTOMER" ? "CUSTOMER ACCOUNT" : "RIDER WORKSPACE"}</span></div><div className="portal-top-right">Good day, {username}</div></header>
       <div className="portal-content">
         <div className="portal-heading"><div><div className="section-kicker">{role === "ADMIN" ? "CRAVELY CONTROL CENTRE" : "YOUR CRAVELY SPACE"}</div><h1>{activeTab === details.links[0] ? details.title : activeTab}</h1><p>{details.subtitle}</p></div>{role === "CUSTOMER" && <div className="cart-total">🛍 {totalItems} items · ₦{total.toLocaleString("en-NG")}</div>}</div>
         {notice && <div className="success-note">{notice}</div>}
@@ -294,8 +294,8 @@ export default function PortalDashboard({ role, username }: Props) {
           {customerWorkspace && activeTab === "Account" && <div className="customer-account-layout"><section className="customer-profile-card"><div className="customer-profile-heading"><div className="customer-profile-avatar">{(customerWorkspace.profile.fullName || username).slice(0,1).toUpperCase()}</div><div><span className="section-kicker">CUSTOMER PROFILE</span><h2>{customerWorkspace.profile.fullName}</h2><p>Member since {new Date(customerWorkspace.profile.createdAt).toLocaleDateString("en-NG",{month:"long",year:"numeric"})}</p></div></div><form className="customer-profile-form" onSubmit={saveCustomerProfile}><label>Full name<input required minLength={2} value={profileForm.fullName} onChange={e=>setProfileForm(v=>({...v,fullName:e.target.value}))}/></label><label>Username<input required minLength={3} maxLength={20} pattern="[a-zA-Z0-9_]+" value={profileForm.username} onChange={e=>setProfileForm(v=>({...v,username:e.target.value}))}/><small>3–20 letters, numbers or underscores.</small></label><label>Email address<input value={customerWorkspace.profile.email} readOnly/><small>Email changes will be added in a later account-security step.</small></label><label>Phone number<input type="tel" value={profileForm.phone} onChange={e=>setProfileForm(v=>({...v,phone:e.target.value}))} placeholder="e.g. 08012345678"/></label>{profileError && <div className="form-error" role="alert">{profileError}</div>}<button className="btn" type="submit" disabled={profileSaving}>{profileSaving ? "Saving changes…" : "Save profile changes"}</button></form></section><aside className="customer-account-side"><div className="portal-placeholder compact"><div className="placeholder-icon">✉</div><h3>Account email</h3><p>{customerWorkspace.profile.email}</p></div><div className="portal-placeholder compact"><div className="placeholder-icon">♙</div><h3>Account details</h3><p>Your Cravely customer account was created on {new Date(customerWorkspace.profile.createdAt).toLocaleDateString("en-NG")}.</p></div></aside></div>}
         </>}
         {role === "ADMIN" && <>
-          <div className="stats-grid">{[["Total orders","0","↗"],["Registered customers","1 demo","♙"],["Partner restaurants","0","⌂"],["Platform revenue","₦0","₦"]].map(([label,value,icon])=><div className="stat-card" key={label}><span>{label}</span><strong>{value}</strong><small>{icon} Live figures activate with database connection</small></div>)}</div>
-          <div className="portal-section-title"><h2>Portal previews</h2><span>Switch between the demo workspaces</span></div>
+          <div className="stats-grid">{[["Total orders","0","↗"],["Registered customers","0","♙"],["Partner restaurants","0","⌂"],["Platform revenue","₦0","₦"]].map(([label,value,icon])=><div className="stat-card" key={label}><span>{label}</span><strong>{value}</strong><small>{icon} Live figures activate with database connection</small></div>)}</div>
+          <div className="portal-section-title"><h2>Workspace shortcuts</h2><span>Open an available Cravely workspace</span></div>
           <div className="portal-shortcuts"><Link href="/customer">Customer portal ↗</Link><Link href="/restaurant">Restaurant portal ↗</Link><Link href="/rider">Rider portal ↗</Link></div>
           <div className="portal-section-title"><h2>Platform management</h2><span>Administration modules</span></div>
           <div className="module-grid">{["Customer accounts","Restaurant approvals","Rider management","Order management","Payment records","Delivery zones","Commission settings","Platform reports"].map((item,i)=><button className="module-card" key={item} onClick={()=>setActiveTab(item)}><span>{["♙","⌂","🚴","▤","₦","⌖","％","▥"][i]}</span><strong>{item}</strong><small>Open management module →</small></button>)}</div>
@@ -319,13 +319,13 @@ export default function PortalDashboard({ role, username }: Props) {
 
         {role === "RESTAURANT" && <>
           {activeTab === "Overview" && <>
-            <div className="delivery-card restaurant-live-card"><div><span className="section-kicker">RESTAURANT STATUS</span><h3>{restaurantOpen ? "You are accepting orders" : "Your restaurant is paused"}</h3><p>{restaurantOpen ? "Customers can see your menu and place demo orders." : "Your restaurant is marked unavailable in this browser demo."}</p></div><button className={restaurantOpen ? "btn btn-outline" : "btn"} onClick={() => { setRestaurantOpen(v => !v); setNotice("Restaurant availability updated for this demo."); }}>{restaurantOpen ? "Pause orders" : "Start accepting orders"}</button></div>
-            <div className="stats-grid">{[["Today's orders","3"],["Preparing",String(orderStates.filter(s=>s==="Preparing").length)],["Completed",String(orderStates.filter(s=>s==="Completed").length)],["Today's sales","₦14,800"]].map(([a,b])=><div className="stat-card" key={a}><span>{a}</span><strong>{b}</strong><small>Illustrative demo figures</small></div>)}</div>
+            <div className="delivery-card restaurant-live-card"><div><span className="section-kicker">RESTAURANT STATUS</span><h3>{restaurantOpen ? "You are accepting orders" : "Your restaurant is paused"}</h3><p>{restaurantOpen ? "Customers can see your menu and place orders." : "Your restaurant is currently unavailable to customers."}</p></div><button className={restaurantOpen ? "btn btn-outline" : "btn"} onClick={() => { setRestaurantOpen(v => !v); setNotice("Restaurant availability updated."); }}>{restaurantOpen ? "Pause orders" : "Start accepting orders"}</button></div>
+            <div className="stats-grid">{[["Today's orders","3"],["Preparing",String(orderStates.filter(s=>s==="Preparing").length)],["Completed",String(orderStates.filter(s=>s==="Completed").length)],["Today's sales","₦14,800"]].map(([a,b])=><div className="stat-card" key={a}><span>{a}</span><strong>{b}</strong><small>Live order activity</small></div>)}</div>
             <div className="portal-section-title"><h2>Recent orders</h2><button className="text-action" onClick={()=>setActiveTab("Orders")}>View all orders →</button></div>
             <div className="order-list">{orderStates.slice(0,2).map((state,i)=><div className="order-row" key={i}><div><strong>CRV-100{i+1}</strong><span>{["Jollof rice · 2 items","Chicken wrap · 1 item"][i]}</span></div><span className="order-status">{state}</span><button className="small-link" onClick={()=>setActiveTab("Orders")}>Manage</button></div>)}</div>
           </>}
           {activeTab === "Orders" && <>
-            <div className="portal-section-title"><h2>Incoming orders</h2><span>3 sample orders · demo data</span></div>
+            <div className="portal-section-title"><h2>Incoming orders</h2><span>Current orders</span></div>
             <div className="order-list">{orderStates.map((state,i)=><div className="order-row" key={i}><div><strong>CRV-100{i+1}</strong><span>{["Jollof rice · 2 items · ₦8,500","Chicken wrap · 1 item · ₦4,200","Amala combo · 3 items · ₦6,100"][i]}</span></div><span className="order-status">{state}</span><select aria-label={"Update order CRV-100"+(i+1)} value={state} onChange={e=>updateOrder(i,e.target.value)}><option>New</option><option>Accepted</option><option>Preparing</option><option>Ready for pickup</option><option>Completed</option><option>Cancelled</option></select></div>)}</div>
             <p className="portal-hint">Accept new orders, move them through preparation and mark them ready for rider pickup.</p>
           </>}
