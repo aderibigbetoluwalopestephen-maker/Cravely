@@ -77,7 +77,7 @@ export default function Home() {
     });
     if (sortBy === "name") return [...matches].sort((a, b) => a.name.localeCompare(b.name));
     return matches;
-  }, [activeCategory, search, sortBy]);
+  }, [activeCategory, search, sortBy, restaurants]);
 
   const scrollToRestaurants = () => document.getElementById("restaurants")?.scrollIntoView({ behavior: "smooth", block: "start" });
   return (
