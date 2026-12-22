@@ -732,3 +732,67 @@
   .portal-menu-panel{gap:0!important}
 }
 @media(min-width:901px){.portal-bottom-nav{display:none!important}}
+
+
+/* Dark theme for authenticated workspaces */
+:root[data-theme="dark"] .portal-shell,
+:root[data-theme="dark"] .portal-main,
+:root[data-theme="dark"] .portal-content,
+:root[data-theme="dark"] .auth-shell,
+:root[data-theme="dark"] .auth-panel {
+  background: #171513 !important;
+  color: #f4f0ea !important;
+}
+:root[data-theme="dark"] .portal-sidebar,
+:root[data-theme="dark"] .portal-topbar,
+:root[data-theme="dark"] .auth-card,
+:root[data-theme="dark"] .portal-placeholder,
+:root[data-theme="dark"] .stat-card,
+:root[data-theme="dark"] .order-list,
+:root[data-theme="dark"] .delivery-card,
+:root[data-theme="dark"] .checkout-strip,
+:root[data-theme="dark"] .restaurant-menu-form,
+:root[data-theme="dark"] .restaurant-menu-row,
+:root[data-theme="dark"] .rider-create-form,
+:root[data-theme="dark"] .rider-management-card,
+:root[data-theme="dark"] .module-card {
+  background: #292521 !important;
+  color: #f4f0ea !important;
+  border-color: #403932 !important;
+}
+:root[data-theme="dark"] .portal-sidebar,
+:root[data-theme="dark"] .portal-topbar,
+:root[data-theme="dark"] .portal-section-title h2,
+:root[data-theme="dark"] .portal-heading h1,
+:root[data-theme="dark"] .portal-heading h2,
+:root[data-theme="dark"] .portal-nav button,
+:root[data-theme="dark"] .stat-card strong,
+:root[data-theme="dark"] .order-row strong,
+:root[data-theme="dark"] .delivery-card h3,
+:root[data-theme="dark"] .auth-card h2,
+:root[data-theme="dark"] .restaurant-menu-row strong,
+:root[data-theme="dark"] .rider-management-main strong {
+  color: #f4f0ea !important;
+}
+:root[data-theme="dark"] .portal-nav button.active,
+:root[data-theme="dark"] .portal-nav button:hover {
+  background: #3a3028 !important;
+  color: #fff !important;
+}
+:root[data-theme="dark"] .portal-sidebar .brand-wordmark,
+:root[data-theme="dark"] .auth-wordmark { color: #f4f0ea !important; }
+:root[data-theme="dark"] .portal-content p,
+:root[data-theme="dark"] .portal-content small,
+:root[data-theme="dark"] .portal-content span,
+:root[data-theme="dark"] .auth-muted,
+:root[data-theme="dark"] .portal-label {
+  color: #b7aea5;
+}
+:root[data-theme="dark"] .portal-content input,
+:root[data-theme="dark"] .portal-content select,
+:root[data-theme="dark"] .auth-form input {
+  background: #201d1a !important;
+  color: #f4f0ea !important;
+  border-color: #51483f !important;
+}
+:root[data-theme="dark"] .auth-story { background: #11100f !important; }
