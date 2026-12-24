@@ -26,16 +26,15 @@ export async function POST(request: NextRequest) {
     if (new Set(menuItems.map(item => item.restaurantId)).size !== 1) return NextResponse.json({ error: "Please place separate orders for food from different restaurants." }, { status: 400 });
     const restaurant = menuItems[0].restaurant;
     const subtotalKobo = menuItems.reduce((sum, item) => sum + item.priceKobo * quantities.get(item.id)!, 0);
-    const deliveryFeeKobo = 50000;
+    const deliveryFeeKobo = restaurant.deliveryFeeKobo;
     const totalKobo = subtotalKobo + deliveryFeeKobo;
     const user = await prisma.user.findUnique({ where: { id: session.userId }, select: { id: true, email: true, fullName: true } });
     if (!user) return NextResponse.json({ error: "Customer account not found." }, { status: 404 });
-    const address = await prisma.address.create({ data: { userId: user.id, recipient, phone, addressLine, area, cityName: "Ibadan", state: "Oyo", label: "Delivery" } });
     const orderNumber = "CRV-" + Date.now().toString(36).toUpperCase() + "-" + randomBytes(2).toString("hex").toUpperCase();
-    const reference = "CRV-" + randomBytes(16).toString("hex");
     const order = await prisma.$transaction(async tx => {
       const reserved = await tx.rider.updateMany({ where: { id: riderId, isAvailable: true, isSuspended: false }, data: { isAvailable: false } });
       if (reserved.count !== 1) throw new Error("That rider is no longer available. Please choose another rider.");
+      const address = await tx.address.create({ data: { userId: user.id, recipient, phone, addressLine, area, cityName: "Ibadan", state: "Oyo", label: "Delivery" } });
       return tx.order.create({
         data: {
           orderNumber, customerId: user.id, restaurantId: restaurant.id, addressId: address.id,

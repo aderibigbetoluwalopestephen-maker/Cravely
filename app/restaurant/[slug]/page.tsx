@@ -23,7 +23,7 @@ export default function RestaurantMenuPage() {
   if (!restaurant) return <main className="ordering-page"><div className="container"><h1>Restaurant not found</h1><Link className="order-back" href="/">Back to Cravely</Link></div></main>;
   const visible = restaurant.menu.filter(item => activeCategory === "All" || item.category === activeCategory);
   const add = (item: typeof restaurant.menu[number]) => {
-    addCartItem({itemId:item.id,restaurantSlug:restaurant.slug,restaurantName:restaurant.name,name:item.name,price:item.price,image:item.image});
+    addCartItem({itemId:item.id,restaurantSlug:restaurant.slug,restaurantName:restaurant.name,name:item.name,price:item.price,image:item.image,deliveryFee:restaurant.fee});
     setCount(cartCount(readCart())); setAdded(item.id); window.setTimeout(()=>setAdded(""),1200);
   };
   return <main className="ordering-page">

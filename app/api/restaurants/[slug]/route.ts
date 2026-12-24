@@ -10,7 +10,7 @@ export async function GET(_request: Request, context: Context) {
   try {
     const { slug } = await context.params;
     const restaurant = await prisma.restaurant.findFirst({
-      where: { slug, status: "ACTIVE" },
+      where: { slug, status: "ACTIVE", isOpen: true, city: { slug: "ibadan", isActive: true } },
       include: {
         city: { select: { name: true, state: true } },
         menuItems: {
@@ -30,7 +30,7 @@ export async function GET(_request: Request, context: Context) {
         cuisine: Array.from(new Set(restaurant.menuItems.map(item => item.category?.name).filter(Boolean))).join(" · ") || "Restaurant",
         rating: "New",
         time: "30–45 min",
-        fee: 0,
+        fee: restaurant.deliveryFeeKobo / 100,
         image: restaurant.imageUrl || "",
         description: restaurant.description || "Freshly prepared meals, made with care.",
         menu: restaurant.menuItems.map(item => ({

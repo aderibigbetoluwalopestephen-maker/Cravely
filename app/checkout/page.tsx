@@ -56,7 +56,7 @@ export default function CheckoutPage() {
   }, []);
 
   const subtotal = cartSubtotal(lines);
-  const delivery = lines.length ? 500 : 0;
+  const delivery = lines.length ? (lines[0].deliveryFee ?? 500) : 0;
   const total = subtotal + delivery;
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();

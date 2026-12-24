@@ -77,6 +77,7 @@ model Restaurant {
   description String?
   address     String
   imageUrl    String?
+  deliveryFeeKobo Int            @default(50000)
   status      RestaurantStatus @default(PENDING)
   isOpen      Boolean          @default(true)
   owner       User             @relation("RestaurantOwner", fields: [ownerId], references: [id])

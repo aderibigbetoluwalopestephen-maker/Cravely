@@ -25,6 +25,7 @@ export async function GET() {
         description: restaurant.description,
         address: restaurant.address,
         image: restaurant.imageUrl,
+        fee: restaurant.deliveryFeeKobo / 100,
         menu: restaurant.menuItems.map(item => ({
           id: item.id,
           name: item.name,

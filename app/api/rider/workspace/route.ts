@@ -18,7 +18,14 @@ export async function GET() {
     }
     const [available, deliveries, reviews] = await Promise.all([
       prisma.order.findMany({
-        where: { status: "READY_FOR_PICKUP", payment: { is: { status: "SUCCESSFUL" } }, OR: [{ delivery: { is: null } }, { delivery: { is: { riderId: null } } }] },
+        where: {
+          status: "READY_FOR_PICKUP",
+          OR: [
+            { payment: { is: { status: "SUCCESSFUL" } } },
+            { payment: { is: { status: "PENDING", provider: "PAY_ON_DELIVERY" } } }
+          ],
+          AND: [{ OR: [{ delivery: { is: null } }, { delivery: { is: { riderId: null } } }] }]
+        },
         include: { restaurant: { select: { name: true, address: true } }, address: true, items: true },
         orderBy: { createdAt: "asc" }, take: 30
       }),
@@ -67,7 +74,18 @@ export async function PATCH(request: NextRequest) {
     const action = String(body.action || "");
     if (!orderId || !["accept", "picked_up", "delivered"].includes(action)) return NextResponse.json({ error: "Invalid delivery action." }, { status: 400 });
     if (action === "accept") {
-      const order = await prisma.order.findFirst({ where: { id: orderId, status: "READY_FOR_PICKUP", payment: { is: { status: "SUCCESSFUL" } }, OR: [{ delivery: { is: null } }, { delivery: { is: { riderId: null } } }] }, select: { id: true } });
+      const order = await prisma.order.findFirst({
+        where: {
+          id: orderId,
+          status: "READY_FOR_PICKUP",
+          OR: [
+            { payment: { is: { status: "SUCCESSFUL" } } },
+            { payment: { is: { status: "PENDING", provider: "PAY_ON_DELIVERY" } } }
+          ],
+          AND: [{ OR: [{ delivery: { is: null } }, { delivery: { is: { riderId: null } } }] }]
+        },
+        select: { id: true }
+      });
       if (!order) return NextResponse.json({ error: "This delivery has already been assigned or is no longer available." }, { status: 409 });
       await prisma.delivery.upsert({ where: { orderId }, create: { orderId, riderId: rider.id }, update: { riderId: rider.id } });
       await prisma.rider.update({ where: { id: rider.id }, data: { isAvailable: false } });

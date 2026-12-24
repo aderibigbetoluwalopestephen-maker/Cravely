@@ -1,61 +1,53 @@
 # Cravely
 
-Premium food discovery and delivery platform, launching in Ibadan, Nigeria.
-
-## Stack
-- Next.js App Router, React and TypeScript
-- Tailwind CSS 4 and custom responsive styling
-- PostgreSQL + Prisma schema prepared for later database connection
-- Server-side demo authentication using signed, HTTP-only session cookies
+Food discovery and delivery MVP for Ibadan, Nigeria.
 
 ## Run locally
+
+Requirements: Node.js 20+ and Docker Compose.
+
 ```bash
+cp .env.example .env.local
 npm install
+docker compose up -d db
+npm run db:setup
 npm run dev
 ```
-Open http://localhost:3000.
 
-## Demo login accounts
-These credentials are for development previews only.
+Open http://localhost:3000. `db:setup` creates the Prisma schema and seeds the local database with restaurants, menus, test accounts, and an available rider. Seeding can be repeated safely.
 
-| Role | Username | Password |
-|---|---|---|
-| Administrator | `admin` | `admin` |
-| Customer | `user123` | `users` |
+## Local demo accounts
 
-After login:
-- Admin: `/admin`
-- Customer: `/customer`
-- Restaurant workspace preview: `/restaurant`
-- Rider workspace preview: `/rider`
+All seeded accounts use `CravelyDemo123!`. These accounts and credentials are for local development only.
 
-The admin account can preview all four workspaces. Only the admin and customer credentials above are configured as login accounts.
+| Role | Username |
+|---|---|
+| Administrator | `admin` |
+| Customer | `user123` |
+| Rider | `rider` |
+| Restaurant owner | `owner_the_native_pot` |
+| Restaurant owner | `owner_rice_republic` |
+| Restaurant owner | `owner_grill_district` |
+| Restaurant owner | `owner_bun_and_beyond` |
+| Restaurant owner | `owner_mamas_kitchen` |
+| Restaurant owner | `owner_sip_society` |
 
-## Current implementation
-- Customer-facing homepage with restaurant discovery, category filtering and search
-- Login and logout API endpoints
-- Signed HTTP-only demo session cookie
-- Role-protected admin, customer, restaurant and rider pages
-- Customer sample food menu and client-side basket preview
-- Restaurant sample order workflow and status controls
-- Rider sample delivery opportunities
-- Admin overview, management module placeholders and portal previews
-- Prisma schema for users, cities, restaurants, menu items, addresses, orders, riders, deliveries and payments
-- Health endpoint at `/api/health`
+After sign-in, customers can choose a restaurant and menu, add items to their cart, place a pay-on-delivery order, and track its status. The restaurant workspace can accept and prepare the order; the assigned rider can mark it picked up and delivered.
 
-## Database and production notes
-The database is intentionally not connected yet. The dashboards currently use sample data and temporary in-browser state; they do not create real orders, process payments, or persist restaurant/rider operations.
+## Stack and features
 
-Before production:
-1. Connect PostgreSQL and run Prisma migrations.
-2. Replace demo login with database-backed accounts and strong password hashing.
-3. Set a long random `DEMO_SESSION_SECRET` or replace the demo session implementation with production authentication.
-4. Add role/account provisioning, email or phone verification, password reset and rate limiting.
-5. Integrate Paystack with verified server-side payment webhooks.
-6. Add delivery pricing, service zones, maps, notifications and operational monitoring.
-7. Replace all sample restaurant data, ratings, delivery fees and menu items with verified live data.
+- Next.js App Router, React, TypeScript, and responsive styling
+- PostgreSQL with Prisma and a repeatable local seed
+- Password-hashed accounts and signed, HTTP-only session cookies
+- Customer, restaurant, rider, and administrator workspaces
+- Restaurant-specific menu items and delivery fees
+- Server-validated checkout and pay-on-delivery order creation
+- Order status and delivery tracking
 
-Copy `.env.example` to `.env.local` when configuring local environment variables.
+## Production work still needed
+
+This is a local MVP, not a production-ready delivery operation. Before launch, replace the seeded data and local credentials, use production-grade authentication and account recovery, add rate limiting and verification, configure managed PostgreSQL and migrations, integrate and verify payment settlement, and define real delivery zones, rider dispatch, notifications, and monitoring. Do not use the local demo accounts or secrets in production.
 
 ## Launch market
-Ibadan, Oyo State, Nigeria. The city model is designed to support additional Nigerian cities as Cravely expands.
+
+Ibadan, Oyo State, Nigeria. The city model supports adding more Nigerian cities.

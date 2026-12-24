@@ -11,7 +11,7 @@ import {
   faArrowRight, faShieldHeart, faLeaf, faSliders, faCartShopping, faBars, faXmark, faBell
 } from "@fortawesome/free-solid-svg-icons";
 
-type FeaturedMeal = { id: string; name: string; price: number; image: string; restaurantSlug: string; restaurantName: string };
+type FeaturedMeal = { id: string; name: string; price: number; image: string; restaurantSlug: string; restaurantName: string; deliveryFee: number };
 
 const categories = [
   { name: "All", icon: faUtensils, count: "Explore everything" },
@@ -158,7 +158,7 @@ export default function Home() {
             <div className="popular-meals-grid">
               {featuredMeals.map((item) => <article className="popular-meal-card" key={item.id}>
                 <a className="popular-meal-image" href={"/restaurant/" + item.restaurantSlug}><img src={item.image} alt={item.name} loading="lazy"/><span>Fresh from the kitchen</span></a>
-                <div className="popular-meal-info"><small>{item.restaurantName}</small><a href={"/restaurant/" + item.restaurantSlug}><h3>{item.name}</h3></a><div className="popular-meal-bottom"><strong>₦{item.price.toLocaleString("en-NG")}</strong><button onClick={() => addCartItem({itemId:item.id,restaurantSlug:item.restaurantSlug,restaurantName:item.restaurantName,name:item.name,price:item.price,image:item.image})}>+ Add</button></div></div>
+                <div className="popular-meal-info"><small>{item.restaurantName}</small><a href={"/restaurant/" + item.restaurantSlug}><h3>{item.name}</h3></a><div className="popular-meal-bottom"><strong>₦{item.price.toLocaleString("en-NG")}</strong><button onClick={() => addCartItem({itemId:item.id,restaurantSlug:item.restaurantSlug,restaurantName:item.restaurantName,name:item.name,price:item.price,image:item.image,deliveryFee:item.deliveryFee})}>+ Add</button></div></div>
               </article>)}
               {!featuredMealsLoading && featuredMeals.length === 0 && <div className="empty-state">No meals have been posted by restaurants yet. Check back when our restaurant partners publish their menus.</div>}
               {featuredMealsLoading && <div className="empty-state">Loading meals from Cravely restaurants…</div>}
@@ -175,7 +175,7 @@ export default function Home() {
             </div>
             <div className="restaurant-grid restaurant-grid-new">
               {filteredRestaurants.length ? filteredRestaurants.map((restaurant) => <a href={"/restaurant/" + restaurantSlugs[restaurant.id - 1]} className="restaurant-card restaurant-card-new" key={restaurant.id} aria-label={"View " + restaurant.name + " menu"}>
-                <div className="restaurant-image-wrap"><img className="restaurant-photo" src={restaurant.image} alt={restaurant.name} loading="lazy" /><span className="restaurant-open-label">Coming soon</span></div>
+                <div className="restaurant-image-wrap"><img className="restaurant-photo" src={restaurant.image} alt={restaurant.name} loading="lazy" /><span className="restaurant-open-label">View menu</span></div>
                 <div className="restaurant-info">
                   <div className="restaurant-title-row"><h3>{restaurant.name}</h3><span className="rating"><FontAwesomeIcon icon={faStar} /> {restaurant.rating}</span></div>
                   <div className="restaurant-cuisine">{restaurant.cuisine}</div>

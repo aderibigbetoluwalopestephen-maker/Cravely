@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cravely
+      POSTGRES_PASSWORD: cravely_local_password
+      POSTGRES_DB: cravely
+    ports:
+      - "5432:5432"
+    volumes:
+      - cravely-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cravely -d cravely"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  cravely-postgres:

@@ -40,5 +40,5 @@ export const demoRestaurants: DemoRestaurant[] = [
   ]}
 ];
 
-export type CartLine = { itemId:string; restaurantSlug:string; restaurantName:string; name:string; price:number; quantity:number; image:string };
+export type CartLine = { itemId:string; restaurantSlug:string; restaurantName:string; name:string; price:number; quantity:number; image:string; deliveryFee?: number };
 export const CART_KEY = "cravely-demo-cart";

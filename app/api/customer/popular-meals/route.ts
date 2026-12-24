@@ -20,7 +20,7 @@ export async function GET() {
       orderBy: { createdAt: "desc" },
       take: 6,
       include: {
-        restaurant: { select: { slug: true, name: true } }
+        restaurant: { select: { slug: true, name: true, deliveryFeeKobo: true } }
       }
     });
 
@@ -31,7 +31,8 @@ export async function GET() {
         price: item.priceKobo / 100,
         image: item.imageUrl || "",
         restaurantSlug: item.restaurant.slug,
-        restaurantName: item.restaurant.name
+        restaurantName: item.restaurant.name,
+        deliveryFee: item.restaurant.deliveryFeeKobo / 100
       }))
     });
   } catch (error) {

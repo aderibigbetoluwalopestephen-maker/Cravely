@@ -12,7 +12,7 @@ type CustomerWorkspace = {
   addresses: { id: string; label: string | null; recipient: string; phone: string; addressLine: string; area: string; cityName: string; state: string }[];
   orders: { id: string; number: string; status: string; totalNaira: number; createdAt: string; restaurant: string; payment: string; items: { name: string; quantity: number; unitPriceNaira: number }[]; rider?: { name: string; phone: string | null; rating: number; reviewCount: number } | null; riderReview?: { rating: number; comment: string | null; createdAt: string } | null }[];
 };
-type LiveRestaurant = { id: string; slug: string; name: string; description: string | null; address: string; image: string | null; menu: { id: string; name: string; description: string | null; category: string; price: number; image: string | null }[] };
+type LiveRestaurant = { id: string; slug: string; name: string; description: string | null; address: string; image: string | null; fee: number; menu: { id: string; name: string; description: string | null; category: string; price: number; image: string | null }[] };
 type RiderJob = { id: string; number: string; status: string; restaurant: string; pickupAddress: string; dropAddress: string; recipient: string; phone: string; totalNaira: number; items: { quantity: number; name: string }[] };
 type RiderWorkspace = { availableJobs: RiderJob[]; deliveries: RiderJob[]; rider: { available: boolean; vehicleType: string | null; rating: number; reviewCount: number } };
 type ManagedRider = { id: string; userId: string; name: string; email: string; phone: string | null; vehicleType: string | null; available: boolean; approved: boolean; suspended: boolean; deliveries: number; createdAt: string };
@@ -168,7 +168,7 @@ export default function PortalDashboard({ role, username }: Props) {
       setNotice("Cravely currently checks out one restaurant at a time. Complete or clear your current cart before ordering from another restaurant.");
       return;
     }
-    addCartItem({ itemId: meal.id, restaurantSlug: restaurant.slug, restaurantName: restaurant.name, name: meal.name, price: meal.price, image: meal.image || restaurant.image || "" });
+    addCartItem({ itemId: meal.id, restaurantSlug: restaurant.slug, restaurantName: restaurant.name, name: meal.name, price: meal.price, image: meal.image || restaurant.image || "", deliveryFee: restaurant.fee });
     setNotice(meal.name + " added to your cart.");
   }
 
